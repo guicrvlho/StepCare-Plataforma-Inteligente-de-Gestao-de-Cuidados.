@@ -1,0 +1,34 @@
+<section>
+  <div class="cabecalho">
+    <h2>Feed</h2>
+  </div>
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else if (notificacoes().length === 0) {
+    <p>Nenhuma notificação ainda.</p>
+  } @else {
+    <ul class="lista-simples">
+      @for (notificacao of notificacoes(); track notificacao.id) {
+        <li class="card notificacao" [class.lida]="notificacao.lida">
+          <div>
+            <strong>{{ notificacao.titulo }}</strong>
+            @if (notificacao.corpo) {
+              <p>{{ notificacao.corpo }}</p>
+            }
+            <span class="badge">{{ notificacao.tipo }}</span>
+          </div>
+          @if (!notificacao.lida) {
+            <button type="button" class="secundario" (click)="marcarComoLida(notificacao.id)">
+              Marcar como lida
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

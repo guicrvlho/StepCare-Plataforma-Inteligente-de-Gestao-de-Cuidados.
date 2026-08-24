@@ -1,0 +1,26 @@
+@use '../../shared/styles/ui' as *;
+
+.info-paciente p {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+
+.medicamento,
+.vinculo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.horarios {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+
+label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}

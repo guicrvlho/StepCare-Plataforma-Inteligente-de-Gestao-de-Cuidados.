@@ -1,0 +1,67 @@
+<section class="pacientes">
+  <div class="cabecalho">
+    <h2>Pacientes</h2>
+    <button type="button" (click)="mostrarFormulario.set(!mostrarFormulario())">
+      {{ mostrarFormulario() ? 'Cancelar' : '+ Novo paciente' }}
+    </button>
+  </div>
+
+  @if (mostrarFormulario()) {
+    <form [formGroup]="form" (ngSubmit)="salvar()">
+      <label>
+        Nome
+        <input type="text" formControlName="nome" />
+      </label>
+      <label>
+        Data de nascimento
+        <input type="date" formControlName="dataNascimento" />
+      </label>
+      <label>
+        Módulo
+        <select formControlName="moduloAtivo">
+          <option value="IDOSO">Idoso</option>
+          <option value="TEA">TEA</option>
+          <option value="AMBOS">Ambos</option>
+        </select>
+      </label>
+      <label>
+        Contato de emergência
+        <input type="text" formControlName="contatoEmergencia" />
+      </label>
+      <label>
+        Alergias
+        <textarea formControlName="alergias" rows="2"></textarea>
+      </label>
+      <label>
+        Fobias
+        <textarea formControlName="fobias" rows="2"></textarea>
+      </label>
+      <label>
+        Médico responsável
+        <input type="text" formControlName="medicoResponsavel" />
+      </label>
+      <button type="submit">Salvar</button>
+    </form>
+  }
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else if (pacientes().length === 0) {
+    <p>Nenhum paciente cadastrado ainda.</p>
+  } @else {
+    <ul class="lista-simples">
+      @for (paciente of pacientes(); track paciente.id) {
+        <li class="card">
+          <a [routerLink]="['/responsavel/pacientes', paciente.id]">
+            <strong>{{ paciente.nome }}</strong>
+            <span class="badge">{{ paciente.moduloAtivo }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

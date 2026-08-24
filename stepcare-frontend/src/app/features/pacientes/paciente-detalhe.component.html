@@ -1,0 +1,142 @@
+@if (carregando()) {
+  <p>Carregando...</p>
+} @else if (paciente(); as p) {
+  <section>
+    <div class="cabecalho">
+      <h2>{{ p.nome }}</h2>
+      <span class="badge">{{ p.moduloAtivo }}</span>
+    </div>
+
+    <div class="card info-paciente">
+      <p><strong>Nascimento:</strong> {{ p.dataNascimento }}</p>
+      @if (p.alergias) {
+        <p><strong>Alergias:</strong> {{ p.alergias }}</p>
+      }
+      @if (p.fobias) {
+        <p><strong>Fobias:</strong> {{ p.fobias }}</p>
+      }
+      @if (p.contatoEmergencia) {
+        <p><strong>Contato de emergência:</strong> {{ p.contatoEmergencia }}</p>
+      }
+      @if (p.medicoResponsavel) {
+        <p><strong>Médico responsável:</strong> {{ p.medicoResponsavel }}</p>
+      }
+    </div>
+
+    <div class="cabecalho">
+      <h2>Medicamentos</h2>
+      <button type="button" (click)="mostrarFormMedicamento.set(!mostrarFormMedicamento())">
+        {{ mostrarFormMedicamento() ? 'Cancelar' : '+ Medicamento' }}
+      </button>
+    </div>
+
+    @if (mostrarFormMedicamento()) {
+      <form [formGroup]="formMedicamento" (ngSubmit)="salvarMedicamento()">
+        <label>
+          Nome
+          <input type="text" formControlName="nome" />
+        </label>
+        <label>
+          Dosagem
+          <input type="text" formControlName="dosagem" placeholder="ex.: 50mg" />
+        </label>
+        <label>
+          Via
+          <input type="text" formControlName="via" placeholder="ex.: oral" />
+        </label>
+        <label>
+          Horários (separados por vírgula)
+          <input type="text" formControlName="horarios" placeholder="ex.: 08:00, 20:00" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" formControlName="exigeFoto" />
+          Exige foto para confirmar a dose
+        </label>
+        <label>
+          Quantidade inicial em estoque
+          <input type="number" formControlName="quantidadeInicial" min="0" />
+        </label>
+        <label>
+          Alertar quando restar
+          <input type="number" formControlName="quantidadeMinimaAlerta" min="0" />
+        </label>
+        <label>
+          Unidade
+          <input type="text" formControlName="unidade" placeholder="ex.: comprimido" />
+        </label>
+        <button type="submit">Salvar medicamento</button>
+      </form>
+    }
+
+    @if (medicamentos().length === 0) {
+      <p>Nenhum medicamento cadastrado.</p>
+    } @else {
+      <ul class="lista-simples">
+        @for (medicamento of medicamentos(); track medicamento.id) {
+          <li class="card medicamento">
+            <div>
+              <strong>{{ medicamento.nome }}</strong> — {{ medicamento.dosagem }}
+              <div class="horarios">
+                @for (horario of medicamento.horarios; track horario) {
+                  <span class="badge">{{ horario.slice(0, 5) }}</span>
+                }
+                @if (medicamento.exigeFoto) {
+                  <span class="badge">exige foto</span>
+                }
+                <span
+                  class="badge"
+                  [class.alerta]="medicamento.estoque.estoqueBaixo"
+                  [class.ok]="!medicamento.estoque.estoqueBaixo"
+                >
+                  estoque: {{ medicamento.estoque.quantidadeAtual }} {{ medicamento.estoque.unidade }}
+                </span>
+              </div>
+            </div>
+            <button type="button" class="perigo" (click)="inativarMedicamento(medicamento.id)">Remover</button>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="cabecalho">
+      <h2>Cuidadores vinculados</h2>
+      <button type="button" (click)="mostrarFormVinculo.set(!mostrarFormVinculo())">
+        {{ mostrarFormVinculo() ? 'Cancelar' : '+ Vincular cuidador' }}
+      </button>
+    </div>
+
+    @if (mostrarFormVinculo()) {
+      <form [formGroup]="formVinculo" (ngSubmit)="vincularCuidador()">
+        <label>
+          Cuidador
+          <select formControlName="cuidadorId">
+            <option value="" disabled>Selecione...</option>
+            @for (cuidador of cuidadoresDaFamilia(); track cuidador.id) {
+              <option [value]="cuidador.id">{{ cuidador.nome }} ({{ cuidador.email }})</option>
+            }
+          </select>
+        </label>
+        <button type="submit">Vincular</button>
+      </form>
+    }
+
+    @if (vinculos().length === 0) {
+      <p>Nenhum cuidador vinculado a este paciente ainda.</p>
+    } @else {
+      <ul class="lista-simples">
+        @for (vinculo of vinculos(); track vinculo.id) {
+          <li class="card vinculo">
+            <span>{{ vinculo.cuidadorNome }}</span>
+            <button type="button" class="secundario" (click)="desvincularCuidador(vinculo.cuidadorId)">
+              Desvincular
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+  </section>
+}

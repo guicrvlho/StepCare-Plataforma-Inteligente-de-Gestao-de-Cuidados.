@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: stepcare-backend
+  # Perfil ativo por padrão: "dev" usa autenticação simulada (ver DevAuthenticationFilter) enquanto
+  # o ambiente Keycloak não é decidido/configurado. Para produção, defina outro perfil e configure
+  # spring.security.oauth2.resourceserver.jwt.issuer-uri apontando para o realm real.
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+stepcare:
+  storage:
+    # Diretório local onde fotos de dose/ocorrência são salvas no MVP.
+    upload-dir: uploads

@@ -1,0 +1,60 @@
+<section>
+  <div class="cabecalho">
+    <h2>Cuidadores</h2>
+    <button type="button" (click)="mostrarFormConvite.set(!mostrarFormConvite())">
+      {{ mostrarFormConvite() ? 'Cancelar' : '+ Convidar cuidador' }}
+    </button>
+  </div>
+
+  @if (mostrarFormConvite()) {
+    <form [formGroup]="formConvite" (ngSubmit)="enviarConvite()">
+      <label>
+        E-mail do cuidador
+        <input type="email" formControlName="email" />
+      </label>
+      <button type="submit">Enviar convite</button>
+    </form>
+  }
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else {
+    <h3>Ativos</h3>
+    @if (cuidadores().length === 0) {
+      <p>Nenhum cuidador ativo ainda.</p>
+    } @else {
+      <ul class="lista-simples">
+        @for (cuidador of cuidadores(); track cuidador.id) {
+          <li class="card linha">
+            <strong>{{ cuidador.nome }}</strong>
+            <span>{{ cuidador.email }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    <h3>Convites enviados</h3>
+    @if (convites().length === 0) {
+      <p>Nenhum convite enviado ainda.</p>
+    } @else {
+      <ul class="lista-simples">
+        @for (convite of convites(); track convite.id) {
+          <li class="card linha">
+            <span>{{ convite.email }}</span>
+            <span
+              class="badge"
+              [class.ok]="convite.status === 'ACEITO'"
+              [class.alerta]="convite.status === 'EXPIRADO'"
+            >
+              {{ convite.status }}
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

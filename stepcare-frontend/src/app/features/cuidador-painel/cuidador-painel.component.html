@@ -1,0 +1,153 @@
+<section>
+  <div class="cabecalho">
+    <h2>Selecionar paciente</h2>
+  </div>
+
+  @if (carregandoPacientes()) {
+    <p>Carregando pacientes...</p>
+  } @else if (pacientes().length === 0) {
+    <p>Você ainda não está vinculado a nenhum paciente.</p>
+  } @else {
+    <div class="seletor-pacientes">
+      @for (paciente of pacientes(); track paciente.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.selecionado]="paciente.id === pacienteSelecionadoId()"
+          (click)="selecionarPaciente(paciente.id)"
+        >
+          {{ paciente.nome }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+  @if (mensagem()) {
+    <p class="mensagem">{{ mensagem() }}</p>
+  }
+
+  @if (pacienteSelecionado(); as paciente) {
+    @if (paciente.alergias || paciente.fobias) {
+      <div class="card alertas-paciente">
+        @if (paciente.alergias) {
+          <p><strong>⚠ Alergias:</strong> {{ paciente.alergias }}</p>
+        }
+        @if (paciente.fobias) {
+          <p><strong>⚠ Fobias:</strong> {{ paciente.fobias }}</p>
+        }
+      </div>
+    }
+
+    @if (carregandoTurno()) {
+      <p>Carregando turno...</p>
+    } @else if (!turnoAberto()) {
+      <form [formGroup]="formResumoAbertura" (ngSubmit)="abrirTurno()">
+        <label>
+          Resumo de abertura (opcional)
+          <textarea formControlName="resumo" rows="2"></textarea>
+        </label>
+        <button type="submit">Abrir turno</button>
+      </form>
+    } @else {
+      <div class="card turno-aberto">
+        <span class="badge ok">Turno aberto</span>
+        <form [formGroup]="formResumoFechamento" (ngSubmit)="fecharTurno()">
+          <label>
+            Resumo de fechamento (opcional)
+            <textarea formControlName="resumo" rows="2"></textarea>
+          </label>
+          <button type="submit" class="secundario">Fechar turno</button>
+        </form>
+      </div>
+
+      <div class="cabecalho">
+        <h2>Doses de hoje</h2>
+      </div>
+      @if (dosesPendentes().length === 0) {
+        <p>Nenhuma dose pendente hoje.</p>
+      } @else {
+        <ul class="lista-simples">
+          @for (dose of dosesPendentes(); track dose.medicamentoId + dose.horarioPrevisto) {
+            <li class="card dose-pendente">
+              <div>
+                <strong>{{ dose.medicamentoNome }}</strong>
+                <span class="badge" [class.alerta]="dose.atrasada">{{ dose.horarioPrevisto | date: 'HH:mm' }}</span>
+                @if (dose.exigeFoto) {
+                  <span class="badge">exige foto</span>
+                }
+              </div>
+              <button type="button" (click)="iniciarConfirmacaoDose(dose)">Confirmar</button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (doseEmConfirmacao(); as dose) {
+        <form [formGroup]="formDose" (ngSubmit)="confirmarDose()" class="form-dose">
+          <h3>Confirmar {{ dose.medicamentoNome }}</h3>
+          <label>
+            Status
+            <select formControlName="status">
+              <option value="OK">Administrada no horário</option>
+              <option value="ATRASADO">Administrada com atraso</option>
+              <option value="PULADO">Não administrada (pulada)</option>
+            </select>
+          </label>
+          @if (dose.exigeFoto) {
+            <label>
+              Foto (obrigatória para este medicamento)
+              <input type="file" accept="image/*" (change)="onFotoDoseSelecionada($event)" />
+            </label>
+          }
+          <div class="acoes">
+            <button type="submit">Confirmar</button>
+            <button type="button" class="secundario" (click)="cancelarConfirmacaoDose()">Cancelar</button>
+          </div>
+        </form>
+      }
+
+      <div class="cabecalho">
+        <h2>Ocorrências</h2>
+        <button type="button" (click)="mostrarFormOcorrencia.set(!mostrarFormOcorrencia())">
+          {{ mostrarFormOcorrencia() ? 'Cancelar' : '+ Ocorrência' }}
+        </button>
+      </div>
+
+      @if (mostrarFormOcorrencia()) {
+        <form [formGroup]="formOcorrencia" (ngSubmit)="registrarOcorrencia()">
+          <label>
+            Tipo
+            <select formControlName="tipo">
+              <option value="CRISE">Crise</option>
+              <option value="RECUSA_ALIMENTO">Recusa de alimento</option>
+              <option value="FEBRE">Febre</option>
+              <option value="HUMOR">Humor</option>
+              <option value="QUEDA">Queda</option>
+              <option value="OUTRO">Outro</option>
+            </select>
+          </label>
+          <label>
+            Gravidade
+            <select formControlName="gravidade">
+              <option value="BAIXA">Baixa</option>
+              <option value="MEDIA">Média</option>
+              <option value="ALTA">Alta</option>
+            </select>
+          </label>
+          <label>
+            Descrição
+            <textarea formControlName="descricao" rows="3"></textarea>
+          </label>
+          <label>
+            Foto (opcional)
+            <input type="file" accept="image/*" (change)="onFotoOcorrenciaSelecionada($event)" />
+          </label>
+          <button type="submit">Registrar ocorrência</button>
+        </form>
+      }
+    }
+  }
+</section>

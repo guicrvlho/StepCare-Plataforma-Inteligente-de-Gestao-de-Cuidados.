@@ -1,0 +1,97 @@
+// Design tokens do StepCare. Mesmo sistema validado no artifact de referência
+// (paleta teal/coral, Manrope + IBM Plex Sans + IBM Plex Mono, claro/escuro via prefers-color-scheme).
+
+:root {
+  --primary: #0b6e6e;
+  --primary-strong: #093f42;
+  --primary-tint: #e3f3f1;
+  --accent: #f2784b;
+  --accent-strong: #d85f32;
+  --accent-tint: #fde7dc;
+  --bg: #f3faf9;
+  --surface: #ffffff;
+  --surface-alt: #eaf5f3;
+  --border: #dceae8;
+  --ink: #14302e;
+  --ink-muted: #5b7a78;
+  --ink-faint: #8fa9a6;
+  --success: #1b8a57;
+  --success-tint: #dff3e9;
+  --warning: #b9791a;
+  --warning-tint: #fbefd8;
+  --critical: #c23b31;
+  --critical-tint: #fbe1df;
+  --shadow: 0 20px 40px -20px rgba(9, 63, 66, 0.25), 0 2px 8px rgba(9, 63, 66, 0.06);
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 10px;
+  --font-display: 'Manrope', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --primary: #3fc9c0;
+    --primary-strong: #123a38;
+    --primary-tint: #123a38;
+    --accent: #ff9166;
+    --accent-strong: #ffa980;
+    --accent-tint: #3a2018;
+    --bg: #0a1716;
+    --surface: #132725;
+    --surface-alt: #16302d;
+    --border: #1f3d3a;
+    --ink: #eaf3f1;
+    --ink-muted: #9dbdb9;
+    --ink-faint: #6e908c;
+    --success: #4ade94;
+    --success-tint: #123825;
+    --warning: #f0bb55;
+    --warning-tint: #3a2c10;
+    --critical: #f17167;
+    --critical-tint: #3a1815;
+    --shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+svg.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

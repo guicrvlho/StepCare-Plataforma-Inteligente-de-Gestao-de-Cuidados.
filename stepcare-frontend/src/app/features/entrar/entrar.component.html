@@ -1,0 +1,48 @@
+<div class="entrar">
+  <h1>StepCare</h1>
+  <p class="aviso">
+    Ambiente de desenvolvimento sem Keycloak: a "sessão" é simulada guardando o ID do usuário no
+    navegador e enviando-o em cada chamada via o header X-Debug-Usuario-Id.
+  </p>
+
+  <div class="abas">
+    <button type="button" [class.ativa]="modo() === 'sessao'" (click)="alternarModo('sessao')">Já tenho conta</button>
+    <button type="button" [class.ativa]="modo() === 'familia'" (click)="alternarModo('familia')">Criar família</button>
+  </div>
+
+  @if (modo() === 'sessao') {
+    <form [formGroup]="formSessao" (ngSubmit)="entrarComSessao()">
+      <label>
+        ID do usuário (UUID)
+        <input type="text" formControlName="usuarioId" placeholder="cole aqui o id retornado pelo backend" />
+      </label>
+      <button type="submit" [disabled]="carregando()">Entrar</button>
+    </form>
+  }
+
+  @if (modo() === 'familia') {
+    <form [formGroup]="formFamilia" (ngSubmit)="criarFamilia()">
+      <label>
+        Nome da família
+        <input type="text" formControlName="familiaNome" />
+      </label>
+      <label>
+        Seu nome (Responsável)
+        <input type="text" formControlName="responsavelNome" />
+      </label>
+      <label>
+        Seu e-mail
+        <input type="email" formControlName="responsavelEmail" />
+      </label>
+      <label>
+        Telefone (opcional)
+        <input type="text" formControlName="responsavelTelefone" />
+      </label>
+      <button type="submit" [disabled]="carregando()">Criar família e entrar</button>
+    </form>
+  }
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+</div>
