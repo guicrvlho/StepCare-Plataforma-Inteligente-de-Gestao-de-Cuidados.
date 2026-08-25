@@ -79,6 +79,7 @@ public class TurnoService {
         return TurnoResponse.from(turno);
     }
 
+    @Transactional(readOnly = true)
     public List<TurnoResponse> listar(AuthenticatedUser usuarioAtual, UUID pacienteId, StatusTurno status) {
         pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
         List<Turno> turnos = turnoRepository.findByPacienteIdOrderByInicioDesc(pacienteId);
@@ -88,6 +89,7 @@ public class TurnoService {
         return turnos.stream().map(TurnoResponse::from).toList();
     }
 
+    @Transactional(readOnly = true)
     public TurnoResponse buscar(AuthenticatedUser usuarioAtual, UUID turnoId) {
         return TurnoResponse.from(carregarComAcesso(usuarioAtual, turnoId));
     }

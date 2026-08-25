@@ -26,7 +26,7 @@ public record MedicamentoResponse(
                 medicamento.getNome(),
                 medicamento.getDosagem(),
                 medicamento.getVia(),
-                medicamento.getHorarios(),
+                List.copyOf(medicamento.getHorarios()),
                 medicamento.isExigeFoto(),
                 medicamento.isAtivo(),
                 EstoqueResponse.from(estoque));

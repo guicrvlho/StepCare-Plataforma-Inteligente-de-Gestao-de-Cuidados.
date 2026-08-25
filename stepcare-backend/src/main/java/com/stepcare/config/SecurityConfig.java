@@ -17,7 +17,8 @@ public class SecurityConfig {
     /** Rotas sem autenticação: são os próprios pontos de entrada de quem ainda não tem conta/token. */
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/familias",                       // onboarding: cria a família + o usuário Responsável
-            "/api/cuidadores/convites/*/aceitar"   // aceite de convite = auto-registro do Cuidador
+            "/api/cuidadores/convites/*/aceitar",  // aceite de convite = auto-registro do Cuidador
+            "/api/auth/login"                      // login com e-mail e senha
     };
 
     /**
@@ -32,6 +33,7 @@ public class SecurityConfig {
         @Bean
         public SecurityFilterChain devFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository) throws Exception {
             http
+                    .cors(Customizer.withDefaults())
                     .csrf(AbstractHttpConfigurer::disable)
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth -> auth
@@ -54,6 +56,7 @@ public class SecurityConfig {
         @Bean
         public SecurityFilterChain oidcFilterChain(HttpSecurity http) throws Exception {
             http
+                    .cors(Customizer.withDefaults())
                     .csrf(AbstractHttpConfigurer::disable)
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth -> auth

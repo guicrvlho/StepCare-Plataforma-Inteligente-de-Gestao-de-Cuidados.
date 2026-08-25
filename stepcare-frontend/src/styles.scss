@@ -1,58 +1,33 @@
-// Design tokens do StepCare. Mesmo sistema validado no artifact de referência
-// (paleta teal/coral, Manrope + IBM Plex Sans + IBM Plex Mono, claro/escuro via prefers-color-scheme).
+// Design tokens do StepCare. Paleta azul/Poppins validada no mockup de referência
+// (login + início). Whitemode obrigatório: não seguir prefers-color-scheme do sistema.
 
 :root {
-  --primary: #0b6e6e;
-  --primary-strong: #093f42;
-  --primary-tint: #e3f3f1;
-  --accent: #f2784b;
-  --accent-strong: #d85f32;
-  --accent-tint: #fde7dc;
-  --bg: #f3faf9;
+  --primary: #3b5bdb;
+  --primary-strong: #2f4bc0;
+  --primary-tint: #eaf0ff;
+  --accent: #3b5bdb;
+  --accent-strong: #2f4bc0;
+  --accent-tint: #eaf0ff;
+  --bg: #eef3fd;
   --surface: #ffffff;
-  --surface-alt: #eaf5f3;
-  --border: #dceae8;
-  --ink: #14302e;
-  --ink-muted: #5b7a78;
-  --ink-faint: #8fa9a6;
-  --success: #1b8a57;
-  --success-tint: #dff3e9;
-  --warning: #b9791a;
-  --warning-tint: #fbefd8;
-  --critical: #c23b31;
-  --critical-tint: #fbe1df;
-  --shadow: 0 20px 40px -20px rgba(9, 63, 66, 0.25), 0 2px 8px rgba(9, 63, 66, 0.06);
+  --surface-alt: #f7f9ff;
+  --border: #e6ecfa;
+  --ink: #16255e;
+  --ink-muted: #6b7aa3;
+  --ink-faint: #8ea0c8;
+  --success: #2f9e6f;
+  --success-tint: #e8f7f0;
+  --warning: #b06a12;
+  --warning-tint: #fdf3e5;
+  --critical: #e8546a;
+  --critical-tint: #fdeaee;
+  --shadow: 0 40px 80px -40px rgba(37, 61, 135, 0.35);
   --radius-lg: 28px;
-  --radius-md: 18px;
+  --radius-md: 20px;
   --radius-sm: 10px;
-  --font-display: 'Manrope', system-ui, sans-serif;
-  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Poppins', Helvetica, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --primary: #3fc9c0;
-    --primary-strong: #123a38;
-    --primary-tint: #123a38;
-    --accent: #ff9166;
-    --accent-strong: #ffa980;
-    --accent-tint: #3a2018;
-    --bg: #0a1716;
-    --surface: #132725;
-    --surface-alt: #16302d;
-    --border: #1f3d3a;
-    --ink: #eaf3f1;
-    --ink-muted: #9dbdb9;
-    --ink-faint: #6e908c;
-    --success: #4ade94;
-    --success-tint: #123825;
-    --warning: #f0bb55;
-    --warning-tint: #3a2c10;
-    --critical: #f17167;
-    --critical-tint: #3a1815;
-    --shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
-  }
 }
 
 * {

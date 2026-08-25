@@ -9,6 +9,7 @@ import com.stepcare.core.usuario.RolePrincipal;
 import com.stepcare.core.usuario.Usuario;
 import com.stepcare.core.usuario.UsuarioRepository;
 import com.stepcare.core.usuario.dto.UsuarioResponse;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +20,13 @@ public class FamiliaService {
 
     private final FamiliaRepository familiaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public FamiliaService(FamiliaRepository familiaRepository, UsuarioRepository usuarioRepository) {
+    public FamiliaService(FamiliaRepository familiaRepository, UsuarioRepository usuarioRepository,
+                           PasswordEncoder passwordEncoder) {
         this.familiaRepository = familiaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -41,6 +45,7 @@ public class FamiliaService {
         responsavel.setEmail(request.responsavelEmail());
         responsavel.setTelefone(request.responsavelTelefone());
         responsavel.setRolePrincipal(RolePrincipal.RESPONSAVEL);
+        responsavel.setSenhaHash(passwordEncoder.encode(request.senha()));
         responsavel = usuarioRepository.save(responsavel);
 
         return new OnboardingResponse(FamiliaResponse.from(familia), UsuarioResponse.from(responsavel));

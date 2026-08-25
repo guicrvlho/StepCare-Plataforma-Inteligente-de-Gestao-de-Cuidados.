@@ -47,6 +47,10 @@ public class Usuario extends Auditable {
     @Column(name = "keycloak_id", unique = true, length = 100)
     private String keycloakId;
 
+    /** Hash BCrypt da senha. Nulo até o Keycloak ser decidido, quando a autenticação passa a ser via keycloakId. */
+    @Column(name = "senha_hash", length = 100)
+    private String senhaHash;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role_principal", nullable = false, length = 20)
     private RolePrincipal rolePrincipal;

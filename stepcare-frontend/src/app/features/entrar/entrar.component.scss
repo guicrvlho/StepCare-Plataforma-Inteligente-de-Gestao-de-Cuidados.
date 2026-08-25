@@ -1,111 +1,263 @@
-.entrar {
-  max-width: 420px;
-  margin: 4rem auto;
-  padding: 2rem 1.75rem;
-  font-family: var(--font-body);
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 64px 32px;
+  background: radial-gradient(120% 120% at 15% 10%, #f4f7fe 0%, #e4ecfb 55%, #dbe6fa 100%);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--primary-strong);
+  }
+}
+
+.card {
+  position: relative;
+  width: 1040px;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pane-form {
+  padding: 64px 68px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--primary);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 
   h1 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    margin: 0 0 0.35rem;
-    color: var(--ink);
-  }
-
-  .aviso {
-    font-size: 0.82rem;
-    color: var(--ink-muted);
-    margin-bottom: 1.5rem;
-    line-height: 1.5;
-  }
-
-  .abas {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.25rem;
-    background: var(--surface-alt);
-    padding: 4px;
-    border-radius: 999px;
-
-    button {
-      flex: 1;
-      padding: 0.5rem;
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-
-      &.ativa {
-        background: var(--primary);
-        color: #fff;
-      }
-
-      &:hover:not(.ativa) {
-        background: transparent;
-        color: var(--primary);
-      }
-    }
-  }
-
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding: 0;
-    border: none;
-    background: none;
     margin: 0;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
   }
 
-  label {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.85rem;
-    font-weight: 600;
-    gap: 0.3rem;
+  p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
     color: var(--ink-muted);
   }
+}
 
-  input {
-    padding: 0.6rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-body);
-    font-size: 0.9rem;
-    color: var(--ink);
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 0 14px;
+  height: 48px;
+
+  &:focus-within {
+    border-color: var(--primary);
     background: var(--surface);
   }
 
-  button[type='submit'] {
-    padding: 0.75rem;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 0.9rem;
-    margin-top: 0.25rem;
+  input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    width: 100%;
 
-    &:hover {
-      background: var(--accent-strong);
-    }
-
-    &:disabled {
-      opacity: 0.6;
+    &::placeholder {
+      color: var(--ink-faint);
     }
   }
+}
 
-  .erro {
-    color: var(--critical);
-    margin-top: 1rem;
-    font-size: 0.85rem;
+.forgot {
+  align-self: flex-end;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.submit {
+  margin-top: 10px;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -12px rgba(59, 91, 219, 0.9);
+
+  &:hover {
+    background: var(--primary-strong);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.foot {
+  margin: auto 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+
+  a {
     font-weight: 600;
+  }
+}
+
+.erro {
+  color: var(--critical);
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.pane-art {
+  position: relative;
+  background: linear-gradient(160deg, #dbe6fb 0%, #b9ccf6 45%, #7f9fe8 100%);
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.wave {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+}
+
+.wave-1 {
+  left: -120px;
+  width: 240px;
+  background: #fff;
+}
+
+.wave-2 {
+  left: -60px;
+  width: 160px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.art-slot {
+  position: absolute;
+  inset: 56px 56px 56px 92px;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.35);
+  background-image: repeating-linear-gradient(135deg, rgba(59, 91, 219, 0.13) 0 8px, rgba(59, 91, 219, 0) 8px 18px);
+  border: 1px dashed rgba(37, 61, 135, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+
+  span {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: #22357f;
+
+    &.small {
+      font-size: 11px;
+      color: #4b5b86;
+    }
+  }
+}
+
+.art-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+@media (max-width: 860px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .pane-form {
+    padding: 44px 32px 48px;
+    gap: 28px;
+  }
+
+  .pane-art {
+    min-height: 260px;
+    order: -1;
+  }
+
+  .wave {
+    display: none;
+  }
+
+  .art-slot {
+    inset: 24px;
   }
 }

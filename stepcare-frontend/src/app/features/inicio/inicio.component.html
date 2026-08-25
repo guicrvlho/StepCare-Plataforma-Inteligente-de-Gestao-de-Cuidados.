@@ -1,0 +1,197 @@
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">+</div>
+      <span class="brand-name">stepcare</span>
+    </div>
+
+    <nav>
+      <a class="active" href="#" (click)="$event.preventDefault()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/></svg>
+        Início
+      </a>
+      <a routerLink="/responsavel/pacientes">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/></svg>
+        Pacientes
+      </a>
+      <a routerLink="/responsavel/cuidadores">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="12" height="12" rx="6" transform="rotate(-45 3 8)"/><path d="M11 8l5 5"/></svg>
+        Medicações
+      </a>
+      <a routerLink="/responsavel/feed">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        Feed
+      </a>
+    </nav>
+
+    <div class="shift">
+      <div class="shift-label">Turno de hoje</div>
+      @if (turnoResumo(); as turno) {
+        <div class="avatar avatar-54">{{ cuidadorIniciais() }}</div>
+        <div>
+          <div class="name">{{ turno.cuidadorNome }}</div>
+          <div class="sub">Desde {{ turno.inicioFormatado }}</div>
+        </div>
+      } @else {
+        <div class="avatar avatar-54"></div>
+        <div class="sub">Nenhum turno em andamento</div>
+      }
+      <button class="btn-ghost" type="button" routerLink="/responsavel/feed">Ver notificações</button>
+    </div>
+  </aside>
+
+  <main>
+    @if (carregando()) {
+      <p class="estado">Carregando painel…</p>
+    } @else if (erro()) {
+      <p class="estado erro">{{ erro() }}</p>
+    } @else if (!paciente()) {
+      <div class="vazio">
+        <h2>Nenhum paciente cadastrado ainda</h2>
+        <p>Cadastre o primeiro paciente da família para começar a acompanhar o cuidado por aqui.</p>
+        <a class="btn-primary" routerLink="/responsavel/pacientes">Cadastrar paciente</a>
+      </div>
+    } @else {
+      <header>
+        <div>
+          <h1>Olá, {{ primeiroNome() }}</h1>
+          <p>Resumo de hoje do cuidado de <strong>{{ paciente()!.nome }}</strong>@if (idadePaciente() !== null) {, {{ idadePaciente() }} anos}.</p>
+        </div>
+        <div class="actions">
+          <a class="btn-primary" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver paciente</a>
+          <button class="icon-btn" type="button" routerLink="/responsavel/feed" aria-label="Notificações">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5a6b96" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </button>
+          <button class="icon-btn" type="button" (click)="sair()" aria-label="Sair" title="Sair">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5a6b96" stroke-width="2" stroke-linecap="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 15l4-4-4-4M18 11H8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>Paciente</h2>
+          </div>
+
+          <div class="paciente-info">
+            <div class="avatar avatar-54"></div>
+            <div class="dados">
+              <div class="t">{{ paciente()!.nome }}</div>
+              <div class="d">{{ idadePaciente() }} anos · módulo {{ paciente()!.moduloAtivo }}</div>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="tile"><div class="k">Alergias</div><div class="v small">{{ paciente()!.alergias || 'Nenhuma informada' }}</div></div>
+            <div class="tile"><div class="k">Fobias</div><div class="v small">{{ paciente()!.fobias || 'Nenhuma informada' }}</div></div>
+            <div class="tile"><div class="k">Médico responsável</div><div class="v small">{{ paciente()!.medicoResponsavel || 'Não informado' }}</div></div>
+            <div class="tile"><div class="k">Contato de emergência</div><div class="v small">{{ paciente()!.contatoEmergencia || 'Não informado' }}</div></div>
+          </div>
+        </section>
+
+        <div class="col">
+          <section class="card">
+            <div class="card-head">
+              <h2>Ocorrências da semana</h2>
+              <div class="legend">
+                <span><i style="background:var(--primary)"></i>Ocorrências</span>
+              </div>
+            </div>
+            <div class="chart">
+              @for (d of ocorrenciasDaSemana(); track d.label) {
+                <div class="day">
+                  <div class="bars">
+                    <div class="a" [style.height.%]="d.altura" [title]="d.quantidade + ' ocorrência(s)'"></div>
+                  </div>
+                  <span>{{ d.label }}</span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="card accent">
+            <div class="card-head">
+              <h2>Turno atual</h2>
+              <span class="pill">{{ turnoResumo() ? 'Em andamento' : 'Sem turno' }}</span>
+            </div>
+            @if (turnoResumo(); as turno) {
+              <div class="doc">
+                <div class="ph"></div>
+                <div>
+                  <div class="n">{{ turno.cuidadorNome }}</div>
+                  <div class="s">Desde {{ turno.inicioFormatado }}</div>
+                </div>
+              </div>
+              @if (turno.resumoAbertura) {
+                <p class="resumo">"{{ turno.resumoAbertura }}"</p>
+              }
+            } @else {
+              <p class="resumo">Nenhum cuidador em turno neste momento.</p>
+            }
+            <div class="duo">
+              <a class="solid" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver paciente</a>
+              <a class="outline" routerLink="/responsavel/cuidadores">Ver cuidadores</a>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Medicações de hoje</h2>
+              <a class="link" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver todas</a>
+            </div>
+            <div class="list">
+              @for (m of medicacoesHoje(); track m.nome + m.hora) {
+                <div class="row">
+                  <div class="hour">{{ m.hora }}</div>
+                  <div class="txt"><div class="t">{{ m.nome }}</div><div class="d">{{ m.detalhe }}</div></div>
+                  <span class="tag" [class]="m.status">{{ m.label }}</span>
+                </div>
+              } @empty {
+                <p class="estado">Nenhuma dose pendente para hoje.</p>
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>Estoque de medicamentos</h2>
+            <a class="link" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver todos</a>
+          </div>
+          <div class="exams">
+            @for (m of medicamentosAtivos(); track m.id) {
+              <div class="exam">
+                <div class="sq" [class]="m.estoque.estoqueBaixo ? 'amber' : 'green'"></div>
+                <div class="t">{{ m.nome }}</div>
+                <div class="d">{{ m.estoque.quantidadeAtual }} {{ m.estoque.unidade }} @if (m.estoque.estoqueBaixo) { · estoque baixo }</div>
+              </div>
+            } @empty {
+              <p class="estado">Nenhum medicamento cadastrado.</p>
+            }
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Ocorrências recentes</h2>
+            <span class="sub" style="font-weight:600">Últimos registros</span>
+          </div>
+          <div class="list">
+            @for (o of ocorrenciasRecentes(); track o.texto + o.quando) {
+              <div class="row">
+                <div class="dot" [style.background]="o.cor"></div>
+                <div class="t" style="flex:1">{{ o.texto }}</div>
+                <div class="when">{{ o.quando }}</div>
+              </div>
+            } @empty {
+              <p class="estado">Nenhuma ocorrência registrada ainda.</p>
+            }
+          </div>
+        </section>
+      </div>
+    }
+  </main>
+</div>

@@ -75,6 +75,7 @@ public class CuidadorPacienteService {
         vinculo.setDataFim(LocalDate.now());
     }
 
+    @Transactional(readOnly = true)
     public List<CuidadorPacienteResponse> listarPorPaciente(AuthenticatedUser usuarioAtual, UUID pacienteId) {
         pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
         return cuidadorPacienteRepository.findByPacienteIdAndAtivoTrue(pacienteId).stream()

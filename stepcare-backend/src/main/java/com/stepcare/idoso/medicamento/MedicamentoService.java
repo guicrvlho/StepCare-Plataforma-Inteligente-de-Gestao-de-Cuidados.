@@ -64,6 +64,7 @@ public class MedicamentoService {
         return MedicamentoResponse.from(medicamento, estoque);
     }
 
+    @Transactional(readOnly = true)
     public List<MedicamentoResponse> listar(AuthenticatedUser usuarioAtual, UUID pacienteId) {
         pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
         return medicamentoRepository.findByPacienteIdAndAtivoTrue(pacienteId).stream()

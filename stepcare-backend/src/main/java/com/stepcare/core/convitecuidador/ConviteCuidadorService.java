@@ -11,6 +11,7 @@ import com.stepcare.core.usuario.RolePrincipal;
 import com.stepcare.core.usuario.Usuario;
 import com.stepcare.core.usuario.UsuarioRepository;
 import com.stepcare.core.usuario.dto.UsuarioResponse;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,13 +28,16 @@ public class ConviteCuidadorService {
     private final ConviteCuidadorRepository conviteCuidadorRepository;
     private final FamiliaRepository familiaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public ConviteCuidadorService(ConviteCuidadorRepository conviteCuidadorRepository,
                                    FamiliaRepository familiaRepository,
-                                   UsuarioRepository usuarioRepository) {
+                                   UsuarioRepository usuarioRepository,
+                                   PasswordEncoder passwordEncoder) {
         this.conviteCuidadorRepository = conviteCuidadorRepository;
         this.familiaRepository = familiaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -78,6 +82,7 @@ public class ConviteCuidadorService {
         cuidador.setNome(request.nome());
         cuidador.setEmail(convite.getEmail());
         cuidador.setRolePrincipal(RolePrincipal.CUIDADOR);
+        cuidador.setSenhaHash(passwordEncoder.encode(request.senha()));
         cuidador = usuarioRepository.save(cuidador);
 
         convite.setStatus(StatusConvite.ACEITO);

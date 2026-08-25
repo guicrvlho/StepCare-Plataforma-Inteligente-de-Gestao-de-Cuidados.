@@ -31,6 +31,13 @@ export class AuthService {
     return usuario;
   }
 
+  async login(email: string, senha: string): Promise<Usuario> {
+    const usuario = await firstValueFrom(
+      this.http.post<Usuario>(`${API_BASE_URL}/auth/login`, { email, senha }),
+    );
+    return this.entrarComoUsuario(usuario.id);
+  }
+
   async restaurarSessao(): Promise<Usuario | null> {
     if (this.usuarioAtualSignal()) {
       return this.usuarioAtualSignal();

@@ -20,12 +20,13 @@ export class EntrarComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly modo = signal<'sessao' | 'familia'>('sessao');
+  readonly modo = signal<'login' | 'cadastro'>('login');
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
 
-  readonly formSessao = this.fb.nonNullable.group({
-    usuarioId: ['', Validators.required],
+  readonly formLogin = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    senha: ['', Validators.required],
   });
 
   readonly formFamilia = this.fb.nonNullable.group({
@@ -33,24 +34,26 @@ export class EntrarComponent {
     responsavelNome: ['', Validators.required],
     responsavelEmail: ['', [Validators.required, Validators.email]],
     responsavelTelefone: [''],
+    senha: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  alternarModo(modo: 'sessao' | 'familia'): void {
+  alternarModo(modo: 'login' | 'cadastro'): void {
     this.modo.set(modo);
     this.erro.set(null);
   }
 
-  async entrarComSessao(): Promise<void> {
-    if (this.formSessao.invalid) {
+  async entrar(): Promise<void> {
+    if (this.formLogin.invalid) {
       return;
     }
     this.carregando.set(true);
     this.erro.set(null);
     try {
-      const usuario = await this.authService.entrarComoUsuario(this.formSessao.getRawValue().usuarioId);
+      const { email, senha } = this.formLogin.getRawValue();
+      const usuario = await this.authService.login(email, senha);
       this.redirecionar(usuario.rolePrincipal);
     } catch {
-      this.erro.set('Não foi possível entrar com este ID de usuário. Confira se ele existe no backend.');
+      this.erro.set('E-mail ou senha inválidos.');
     } finally {
       this.carregando.set(false);
     }

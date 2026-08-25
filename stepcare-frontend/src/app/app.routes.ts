@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/entrar/entrar.component').then((m) => m.EntrarComponent),
   },
   {
+    path: 'inicio',
+    canActivate: [roleGuard('RESPONSAVEL', 'ADMIN_ORG')],
+    loadComponent: () => import('./features/inicio/inicio.component').then((m) => m.InicioComponent),
+  },
+  {
     path: 'responsavel',
     canActivate: [roleGuard('RESPONSAVEL', 'ADMIN_ORG')],
     loadComponent: () =>

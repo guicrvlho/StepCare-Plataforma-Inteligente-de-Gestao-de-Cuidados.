@@ -130,6 +130,7 @@ public class DoseRegistroService {
         }
     }
 
+    @Transactional(readOnly = true)
     public List<DoseResponse> listarPorTurno(AuthenticatedUser usuarioAtual, UUID turnoId) {
         Turno turno = turnoRepository.findById(turnoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Turno não encontrado"));
@@ -140,6 +141,7 @@ public class DoseRegistroService {
     }
 
     /** Cruza medicamento.horarios de hoje com o que já foi registrado, para saber o que falta confirmar. */
+    @Transactional(readOnly = true)
     public List<DosePendenteResponse> listarPendentesHoje(AuthenticatedUser usuarioAtual, UUID pacienteId) {
         pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
 

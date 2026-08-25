@@ -23,6 +23,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiError> handleInvalidCredentials(InvalidCredentialsException ex) {
+        return build(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
     @ExceptionHandler(DoseDuplicadaException.class)
     public ResponseEntity<ApiError> handleDoseDuplicada(DoseDuplicadaException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());

@@ -75,6 +75,7 @@ public class OcorrenciaService {
         return OcorrenciaResponse.from(ocorrencia);
     }
 
+    @Transactional(readOnly = true)
     public List<OcorrenciaResponse> listarPorPaciente(AuthenticatedUser usuarioAtual, UUID pacienteId) {
         pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
         return ocorrenciaRepository.findByPacienteIdOrderByCriadoEmDesc(pacienteId).stream()
