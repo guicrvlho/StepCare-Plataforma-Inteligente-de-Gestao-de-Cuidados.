@@ -6,6 +6,8 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -45,6 +47,10 @@ public class Medicamento extends Auditable {
 
     @Column(length = 50)
     private String via;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private CategoriaMedicamento categoria = CategoriaMedicamento.OUTRO;
 
     @ElementCollection
     @CollectionTable(name = "medicamento_horario", joinColumns = @JoinColumn(name = "medicamento_id"))

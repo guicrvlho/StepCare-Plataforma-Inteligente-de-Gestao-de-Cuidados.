@@ -34,6 +34,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cuidadores/cuidadores.component').then((m) => m.CuidadoresComponent),
       },
       {
+        path: 'medicamentos',
+        loadComponent: () =>
+          import('./features/medicamentos/medicamentos.component').then((m) => m.MedicamentosComponent),
+      },
+      {
         path: 'feed',
         loadComponent: () => import('./features/feed/feed.component').then((m) => m.FeedComponent),
       },

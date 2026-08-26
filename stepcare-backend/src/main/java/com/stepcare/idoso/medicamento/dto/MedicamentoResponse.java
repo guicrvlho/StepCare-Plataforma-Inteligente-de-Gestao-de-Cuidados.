@@ -1,6 +1,7 @@
 package com.stepcare.idoso.medicamento.dto;
 
 import com.stepcare.idoso.estoquemedicamento.EstoqueMedicamento;
+import com.stepcare.idoso.medicamento.CategoriaMedicamento;
 import com.stepcare.idoso.medicamento.Medicamento;
 
 import java.time.LocalTime;
@@ -13,6 +14,7 @@ public record MedicamentoResponse(
         String nome,
         String dosagem,
         String via,
+        CategoriaMedicamento categoria,
         List<LocalTime> horarios,
         boolean exigeFoto,
         boolean ativo,
@@ -26,6 +28,7 @@ public record MedicamentoResponse(
                 medicamento.getNome(),
                 medicamento.getDosagem(),
                 medicamento.getVia(),
+                medicamento.getCategoria(),
                 List.copyOf(medicamento.getHorarios()),
                 medicamento.isExigeFoto(),
                 medicamento.isAtivo(),

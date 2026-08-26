@@ -35,6 +35,10 @@ public class EstoqueMedicamento extends Auditable {
     @Column(name = "quantidade_atual", nullable = false)
     private Integer quantidadeAtual;
 
+    /** Quantidade cadastrada na última reposição; usada como referência para a barra de progresso do estoque. */
+    @Column(name = "quantidade_inicial", nullable = false)
+    private Integer quantidadeInicial;
+
     /** Quantidade mínima fixa definida manualmente pelo Responsável; abaixo disso dispara ESTOQUE_BAIXO. */
     @Column(name = "quantidade_minima_alerta", nullable = false)
     private Integer quantidadeMinimaAlerta;

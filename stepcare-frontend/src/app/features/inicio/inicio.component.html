@@ -1,29 +1,5 @@
 <div class="shell">
-  <aside>
-    <div class="brand">
-      <div class="brand-mark">+</div>
-      <span class="brand-name">stepcare</span>
-    </div>
-
-    <nav>
-      <a class="active" href="#" (click)="$event.preventDefault()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/></svg>
-        Início
-      </a>
-      <a routerLink="/responsavel/pacientes">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/></svg>
-        Pacientes
-      </a>
-      <a routerLink="/responsavel/cuidadores">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="12" height="12" rx="6" transform="rotate(-45 3 8)"/><path d="M11 8l5 5"/></svg>
-        Medicações
-      </a>
-      <a routerLink="/responsavel/feed">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-        Feed
-      </a>
-    </nav>
-
+  <app-sidebar>
     <div class="shift">
       <div class="shift-label">Turno de hoje</div>
       @if (turnoResumo(); as turno) {
@@ -38,7 +14,7 @@
       }
       <button class="btn-ghost" type="button" routerLink="/responsavel/feed">Ver notificações</button>
     </div>
-  </aside>
+  </app-sidebar>
 
   <main>
     @if (carregando()) {
@@ -61,9 +37,6 @@
           <a class="btn-primary" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver paciente</a>
           <button class="icon-btn" type="button" routerLink="/responsavel/feed" aria-label="Notificações">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5a6b96" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          </button>
-          <button class="icon-btn" type="button" (click)="sair()" aria-label="Sair" title="Sair">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5a6b96" stroke-width="2" stroke-linecap="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 15l4-4-4-4M18 11H8"/></svg>
           </button>
         </div>
       </header>

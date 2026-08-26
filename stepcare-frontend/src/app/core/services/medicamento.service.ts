@@ -2,12 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
-import { Estoque, Medicamento } from '../models/medicamento.model';
+import { CategoriaMedicamento, Estoque, Medicamento } from '../models/medicamento.model';
 
 export interface MedicamentoPayload {
   nome: string;
   dosagem: string;
   via?: string | null;
+  categoria: CategoriaMedicamento;
   horarios: string[];
   exigeFoto: boolean;
   quantidadeInicial: number;

@@ -1,5 +1,6 @@
 package com.stepcare.idoso.medicamento.dto;
 
+import com.stepcare.idoso.medicamento.CategoriaMedicamento;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -13,6 +14,7 @@ public record CriarMedicamentoRequest(
         @NotBlank String nome,
         @NotBlank String dosagem,
         String via,
+        @NotNull CategoriaMedicamento categoria,
         @NotEmpty List<LocalTime> horarios,
         boolean exigeFoto,
         @NotNull @Min(0) Integer quantidadeInicial,

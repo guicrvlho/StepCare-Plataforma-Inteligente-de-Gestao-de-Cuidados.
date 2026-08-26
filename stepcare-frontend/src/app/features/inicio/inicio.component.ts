@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { PacienteService } from '../../core/services/paciente.service';
@@ -10,53 +10,13 @@ import { MedicamentoService } from '../../core/services/medicamento.service';
 import { Paciente } from '../../core/models/paciente.model';
 import { Turno } from '../../core/models/turno.model';
 import { DosePendente } from '../../core/models/dose.model';
-import { GravidadeOcorrencia, Ocorrencia, TipoOcorrencia } from '../../core/models/ocorrencia.model';
+import { Ocorrencia } from '../../core/models/ocorrencia.model';
 import { Medicamento } from '../../core/models/medicamento.model';
-
-const TIPO_OCORRENCIA_LABEL: Record<TipoOcorrencia, string> = {
-  CRISE: 'Crise',
-  RECUSA_ALIMENTO: 'Recusa de alimento',
-  FEBRE: 'Febre',
-  HUMOR: 'Mudança de humor',
-  QUEDA: 'Queda',
-  OUTRO: 'Outro',
-};
-
-const GRAVIDADE_COR: Record<GravidadeOcorrencia, string> = {
-  ALTA: '#e8546a',
-  MEDIA: '#e8a33c',
-  BAIXA: '#7f9fe8',
-};
+import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
+import { calcularIdade, formatarDataHora } from '../../core/utils/data.util';
+import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
 
 const DIA_SEMANA_LABEL = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-
-function calcularIdade(dataNascimentoIso: string): number {
-  const nascimento = new Date(dataNascimentoIso);
-  const hoje = new Date();
-  let idade = hoje.getFullYear() - nascimento.getFullYear();
-  const aindaNaoFezAniversario =
-    hoje.getMonth() < nascimento.getMonth() ||
-    (hoje.getMonth() === nascimento.getMonth() && hoje.getDate() < nascimento.getDate());
-  if (aindaNaoFezAniversario) {
-    idade--;
-  }
-  return idade;
-}
-
-function formatarDataHora(iso: string): string {
-  const data = new Date(iso);
-  const hora = data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const hoje = new Date();
-  if (data.toDateString() === hoje.toDateString()) {
-    return `Hoje, ${hora}`;
-  }
-  const ontem = new Date(hoje);
-  ontem.setDate(hoje.getDate() - 1);
-  if (data.toDateString() === ontem.toDateString()) {
-    return `Ontem, ${hora}`;
-  }
-  return `${data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}, ${hora}`;
-}
 
 function mesmoDia(a: Date, b: Date): boolean {
   return a.toDateString() === b.toDateString();
@@ -65,7 +25,7 @@ function mesmoDia(a: Date, b: Date): boolean {
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SidebarComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
 })
@@ -76,7 +36,6 @@ export class InicioComponent implements OnInit {
   private readonly doseService = inject(DoseService);
   private readonly ocorrenciaService = inject(OcorrenciaService);
   private readonly medicamentoService = inject(MedicamentoService);
-  private readonly router = inject(Router);
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
@@ -186,10 +145,5 @@ export class InicioComponent implements OnInit {
     } finally {
       this.carregando.set(false);
     }
-  }
-
-  sair(): void {
-    this.authService.sair();
-    this.router.navigateByUrl('/entrar');
   }
 }

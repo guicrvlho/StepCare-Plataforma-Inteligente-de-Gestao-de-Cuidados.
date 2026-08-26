@@ -50,6 +50,7 @@ public class MedicamentoService {
         medicamento.setNome(request.nome());
         medicamento.setDosagem(request.dosagem());
         medicamento.setVia(request.via());
+        medicamento.setCategoria(request.categoria());
         medicamento.setHorarios(request.horarios());
         medicamento.setExigeFoto(request.exigeFoto());
         medicamento = medicamentoRepository.save(medicamento);
@@ -57,6 +58,7 @@ public class MedicamentoService {
         EstoqueMedicamento estoque = new EstoqueMedicamento();
         estoque.setMedicamento(medicamento);
         estoque.setQuantidadeAtual(request.quantidadeInicial());
+        estoque.setQuantidadeInicial(request.quantidadeInicial());
         estoque.setQuantidadeMinimaAlerta(request.quantidadeMinimaAlerta());
         estoque.setUnidade(request.unidade());
         estoque = estoqueMedicamentoRepository.save(estoque);
@@ -81,6 +83,7 @@ public class MedicamentoService {
         medicamento.setNome(request.nome());
         medicamento.setDosagem(request.dosagem());
         medicamento.setVia(request.via());
+        medicamento.setCategoria(request.categoria());
         medicamento.setHorarios(request.horarios());
         medicamento.setExigeFoto(request.exigeFoto());
 
@@ -109,6 +112,10 @@ public class MedicamentoService {
 
         estoque.setQuantidadeAtual(request.quantidadeAtual());
         estoque.setQuantidadeMinimaAlerta(request.quantidadeMinimaAlerta());
+        if (request.quantidadeAtual() > estoque.getQuantidadeInicial()) {
+            // Repor com uma quantidade maior que a referência atual é tratado como uma nova "cartela cheia".
+            estoque.setQuantidadeInicial(request.quantidadeAtual());
+        }
 
         if (estoque.getQuantidadeAtual() <= estoque.getQuantidadeMinimaAlerta()) {
             notificacaoService.notificarResponsaveis(medicamento.getPaciente().getFamilia().getId(), TipoNotificacao.ESTOQUE_BAIXO,

@@ -1,13 +1,23 @@
-<section class="pacientes">
-  <div class="cabecalho">
-    <h2>Pacientes</h2>
-    <button type="button" (click)="mostrarFormulario.set(!mostrarFormulario())">
-      {{ mostrarFormulario() ? 'Cancelar' : '+ Novo paciente' }}
-    </button>
-  </div>
+<div class="pacientes-page">
+  <header>
+    <div>
+      <h1>Pacientes</h1>
+      <p>{{ pacientes().length }} {{ pacientes().length === 1 ? 'pessoa' : 'pessoas' }} sob cuidado da sua família</p>
+    </div>
+    <div class="head-tools">
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8ea0c8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input #buscaInput type="text" placeholder="Buscar paciente" (input)="busca.set(buscaInput.value)" />
+      </label>
+      <button class="btn-primary" type="button" (click)="mostrarFormulario.set(!mostrarFormulario())">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        {{ mostrarFormulario() ? 'Cancelar' : 'Novo paciente' }}
+      </button>
+    </div>
+  </header>
 
   @if (mostrarFormulario()) {
-    <form [formGroup]="form" (ngSubmit)="salvar()">
+    <form class="form-novo" [formGroup]="form" (ngSubmit)="salvar()">
       <label>
         Nome
         <input type="text" formControlName="nome" />
@@ -26,7 +36,7 @@
       </label>
       <label>
         Contato de emergência
-        <input type="text" formControlName="contatoEmergencia" />
+        <input type="text" formControlName="contatoEmergencia" placeholder="ex.: João - (11) 98888-0000" />
       </label>
       <label>
         Alergias
@@ -40,28 +50,84 @@
         Médico responsável
         <input type="text" formControlName="medicoResponsavel" />
       </label>
-      <button type="submit">Salvar</button>
+      <button class="btn-primary" type="submit">Salvar</button>
     </form>
   }
 
   @if (erro()) {
-    <p class="erro">{{ erro() }}</p>
+    <p class="estado erro">{{ erro() }}</p>
   }
 
   @if (carregando()) {
-    <p>Carregando...</p>
+    <p class="estado">Carregando…</p>
   } @else if (pacientes().length === 0) {
-    <p>Nenhum paciente cadastrado ainda.</p>
+    <div class="vazio">
+      <h2>Nenhum paciente cadastrado ainda</h2>
+      <p>Cadastre o primeiro paciente da família para começar a acompanhar o cuidado por aqui.</p>
+    </div>
   } @else {
-    <ul class="lista-simples">
-      @for (paciente of pacientes(); track paciente.id) {
-        <li class="card">
-          <a [routerLink]="['/responsavel/pacientes', paciente.id]">
-            <strong>{{ paciente.nome }}</strong>
-            <span class="badge">{{ paciente.moduloAtivo }}</span>
-          </a>
-        </li>
+    <div class="filters">
+      <div class="tabs">
+        <button type="button" [class.on]="filtro() === 'todos'" (click)="filtro.set('todos')">TODOS</button>
+        <button type="button" [class.on]="filtro() === 'atendimento'" (click)="filtro.set('atendimento')">EM ATENDIMENTO</button>
+        <button type="button" [class.on]="filtro() === 'sem-cobertura'" (click)="filtro.set('sem-cobertura')">SEM COBERTURA</button>
+      </div>
+      <div class="view">
+        <button type="button" [class.on]="visualizacao() === 'grade'" (click)="visualizacao.set('grade')" aria-label="Grade">
+          <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="visualizacao() === 'grade' ? '#fff' : '#8ea0c8'"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        </button>
+        <button type="button" [class.on]="visualizacao() === 'lista'" (click)="visualizacao.set('lista')" aria-label="Lista">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" [attr.stroke]="visualizacao() === 'lista' ? '#fff' : '#8ea0c8'" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="cards" [class.lista]="visualizacao() === 'lista'">
+      @for (p of pacientesFiltrados(); track p.id) {
+        <article class="patient">
+          <div class="flag" [class]="emAtendimento(p) ? 'blue' : 'amber'">
+            <i></i>{{ emAtendimento(p) ? 'Em atendimento' : 'Sem cobertura' }}
+          </div>
+          <div class="avatar">
+            @if (p.fotoUrl) {
+              <img class="photo" [src]="p.fotoUrl" alt="" />
+            } @else {
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#a7b8db" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+            }
+          </div>
+          <div class="p-name">{{ p.nome }}</div>
+          <div class="p-meta">{{ idade(p) }} anos</div>
+          <div class="p-tag" [class]="tagModulo(p).cor">{{ tagModulo(p).texto }}</div>
+          <div class="p-actions">
+            <a [routerLink]="['/responsavel/pacientes', p.id]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+              Ficha
+            </a>
+            @if (telefone(p); as tel) {
+              <a [href]="'tel:' + tel">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5c0 8 7 15 15 15l2-3-4-2-2 2c-3-1.5-5.5-4-7-7l2-2-2-4z"/></svg>
+                Ligar
+              </a>
+            } @else {
+              <button type="button" disabled title="Sem telefone cadastrado no contato de emergência">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5c0 8 7 15 15 15l2-3-4-2-2 2c-3-1.5-5.5-4-7-7l2-2-2-4z"/></svg>
+                Ligar
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="estado">Nenhum paciente encontrado para esse filtro.</p>
       }
-    </ul>
+    </div>
+
+    <div class="pager">
+      <span>Mostrando {{ pacientesFiltrados().length }} de {{ pacientes().length }} pacientes</span>
+      <div class="nums">
+        <button type="button" disabled>Anterior</button>
+        <button type="button" class="on">1</button>
+        <button type="button" disabled>Próxima</button>
+      </div>
+    </div>
   }
-</section>
+</div>
