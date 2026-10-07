@@ -64,6 +64,10 @@
         </label>
       }
 
+      @if (erroEnvio()) {
+        <p class="estado erro" role="alert">{{ erroEnvio() }}</p>
+      }
+
       <div class="acoes">
         <a class="btn-ghost" routerLink="/responsavel/medicamentos">Cancelar</a>
         <button class="btn-primary" type="submit" [disabled]="salvando()">

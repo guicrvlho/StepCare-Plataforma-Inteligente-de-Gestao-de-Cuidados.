@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_BASE_URL } from '../../core/api-config';
+import { motivoFormularioInvalido } from '../../core/utils/form.util';
 import { OnboardingResponse } from '../../core/models/familia.model';
 import { Usuario } from '../../core/models/usuario.model';
 
@@ -77,6 +78,7 @@ export class EntrarComponent {
 
   async entrar(): Promise<void> {
     if (this.formLogin.invalid) {
+      this.erro.set(motivoFormularioInvalido(this.formLogin));
       return;
     }
     this.carregando.set(true);
@@ -94,6 +96,7 @@ export class EntrarComponent {
 
   async criarFamilia(): Promise<void> {
     if (this.formFamilia.invalid) {
+      this.erro.set(motivoFormularioInvalido(this.formFamilia));
       return;
     }
     await this.executar(async () => {
@@ -106,6 +109,7 @@ export class EntrarComponent {
 
   async cadastrarCuidador(): Promise<void> {
     if (this.formCuidador.invalid) {
+      this.erro.set(motivoFormularioInvalido(this.formCuidador));
       return;
     }
     await this.executar(async () => {
@@ -118,6 +122,7 @@ export class EntrarComponent {
 
   async cadastrarAutocuidado(): Promise<void> {
     if (this.formPaciente.invalid) {
+      this.erro.set(motivoFormularioInvalido(this.formPaciente));
       return;
     }
     await this.executar(async () => {

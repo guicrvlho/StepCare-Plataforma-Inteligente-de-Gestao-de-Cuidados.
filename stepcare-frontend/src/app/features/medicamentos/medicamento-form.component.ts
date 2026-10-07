@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { PacienteService } from '../../core/services/paciente.service';
 import { MedicamentoService } from '../../core/services/medicamento.service';
 import { CategoriaMedicamento } from '../../core/models/medicamento.model';
+import { motivoFormularioInvalido } from '../../core/utils/form.util';
 
 const CATEGORIA_LABEL: Record<CategoriaMedicamento, string> = {
   CARDIOVASCULAR: 'Cardiovascular',
@@ -39,6 +40,8 @@ export class MedicamentoFormComponent implements OnInit {
   protected readonly carregando = signal(true);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** Erro do botão Salvar: exibido junto às ações para ficar visível ao lado de quem clicou. */
+  protected readonly erroEnvio = signal<string | null>(null);
   protected readonly pacienteNome = signal<string>('');
 
   protected readonly titulo = computed(() => (this.modo() === 'editar' ? 'Editar medicamento' : 'Novo medicamento'));
@@ -100,8 +103,11 @@ export class MedicamentoFormComponent implements OnInit {
   }
 
   async salvar(): Promise<void> {
-    if (this.form.invalid || !this.pacienteId) {
-      this.form.markAllAsTouched();
+    if (!this.pacienteId) {
+      return;
+    }
+    if (this.form.invalid) {
+      this.erroEnvio.set(motivoFormularioInvalido(this.form));
       return;
     }
     const valores = this.form.getRawValue();
@@ -111,7 +117,7 @@ export class MedicamentoFormComponent implements OnInit {
       .filter((h) => h.length > 0)
       .map((h) => (h.length === 5 ? `${h}:00` : h));
 
-    this.erro.set(null);
+    this.erroEnvio.set(null);
     this.salvando.set(true);
     try {
       if (this.medicamentoId) {
@@ -142,7 +148,7 @@ export class MedicamentoFormComponent implements OnInit {
       }
       this.router.navigateByUrl('/responsavel/medicamentos');
     } catch {
-      this.erro.set('Não foi possível salvar. Confira os horários (ex.: 08:00, 20:00) e os campos obrigatórios.');
+      this.erroEnvio.set('Não foi possível salvar. Confira os horários (ex.: 08:00, 20:00) e os campos obrigatórios.');
     } finally {
       this.salvando.set(false);
     }

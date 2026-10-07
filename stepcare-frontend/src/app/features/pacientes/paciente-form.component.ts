@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { PacienteService } from '../../core/services/paciente.service';
 import { Paciente } from '../../core/models/paciente.model';
+import { motivoFormularioInvalido } from '../../core/utils/form.util';
 
 @Component({
   selector: 'app-paciente-form',
@@ -24,6 +25,8 @@ export class PacienteFormComponent implements OnInit {
   protected readonly carregando = signal(false);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** Erro do botão Salvar: exibido junto às ações para ficar visível ao lado de quem clicou. */
+  protected readonly erroEnvio = signal<string | null>(null);
 
   protected readonly titulo = computed(() => (this.modo() === 'editar' ? 'Editar paciente' : 'Novo paciente'));
 
@@ -73,10 +76,10 @@ export class PacienteFormComponent implements OnInit {
 
   async salvar(): Promise<void> {
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
+      this.erroEnvio.set(motivoFormularioInvalido(this.form));
       return;
     }
-    this.erro.set(null);
+    this.erroEnvio.set(null);
     this.salvando.set(true);
     const payload = this.form.getRawValue();
 
@@ -89,7 +92,7 @@ export class PacienteFormComponent implements OnInit {
         this.router.navigate(['/responsavel/pacientes', criado.id]);
       }
     } catch {
-      this.erro.set('Não foi possível salvar os dados. Confira os campos obrigatórios.');
+      this.erroEnvio.set('Não foi possível salvar os dados. Confira os campos obrigatórios.');
     } finally {
       this.salvando.set(false);
     }
