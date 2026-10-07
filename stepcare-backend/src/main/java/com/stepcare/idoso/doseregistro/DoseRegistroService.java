@@ -162,6 +162,10 @@ public class DoseRegistroService {
         for (Medicamento medicamento : medicamentos) {
             for (LocalTime horario : medicamento.getHorarios()) {
                 Instant horarioPrevisto = hoje.atTime(horario).atZone(zona).toInstant();
+                // Dose prevista antes do cadastro do medicamento não existia: não fica pendente nem "atrasada".
+                if (horarioPrevisto.isBefore(medicamento.getCriadoEm())) {
+                    continue;
+                }
                 String chave = medicamento.getId() + "|" + horarioPrevisto;
                 if (!jaRegistradas.contains(chave)) {
                     pendentes.add(new DosePendenteResponse(
