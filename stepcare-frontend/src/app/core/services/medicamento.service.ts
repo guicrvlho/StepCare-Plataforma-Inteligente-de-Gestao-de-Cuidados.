@@ -16,6 +16,15 @@ export interface MedicamentoPayload {
   unidade: string;
 }
 
+export interface AtualizarMedicamentoPayload {
+  nome: string;
+  dosagem: string;
+  via?: string | null;
+  categoria: CategoriaMedicamento;
+  horarios: string[];
+  exigeFoto: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MedicamentoService {
   private readonly http = inject(HttpClient);
@@ -30,6 +39,10 @@ export class MedicamentoService {
 
   inativar(id: string): Observable<void> {
     return this.http.delete<void>(`${API_BASE_URL}/medicamentos/${id}`);
+  }
+
+  atualizar(id: string, payload: AtualizarMedicamentoPayload): Observable<Medicamento> {
+    return this.http.put<Medicamento>(`${API_BASE_URL}/medicamentos/${id}`, payload);
   }
 
   atualizarEstoque(id: string, quantidadeAtual: number, quantidadeMinimaAlerta: number): Observable<Estoque> {

@@ -9,9 +9,13 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8ea0c8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input #buscaInput type="text" placeholder="Buscar cuidador" (input)="busca.set(buscaInput.value)" />
       </label>
-      <button class="btn-primary" type="button" (click)="mostrarFormConvite.set(!mostrarFormConvite())">
+      <button class="btn-ghost" type="button" (click)="mostrarFormConvite.set(!mostrarFormConvite()); mostrarFormCuidador.set(false)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        {{ mostrarFormConvite() ? 'Cancelar' : 'Convidar por e-mail' }}
+      </button>
+      <button class="btn-primary" type="button" (click)="abrirFormCuidador()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        {{ mostrarFormConvite() ? 'Cancelar' : 'Convidar cuidador' }}
+        {{ mostrarFormCuidador() ? 'Cancelar' : 'Adicionar cuidador' }}
       </button>
     </div>
   </header>
@@ -23,6 +27,47 @@
         <input type="email" formControlName="email" placeholder="cuidador@exemplo.com" />
       </label>
       <button class="btn-primary" type="submit">Enviar convite</button>
+    </form>
+  }
+
+  @if (mostrarFormCuidador()) {
+    <form class="form-novo" [formGroup]="formCuidador" (ngSubmit)="salvarCuidador()">
+      <div class="form-grid">
+        <label>
+          Nome
+          <input type="text" formControlName="nome" placeholder="Nome completo" />
+        </label>
+        <label>
+          E-mail
+          <input type="email" formControlName="email" placeholder="cuidador@exemplo.com" />
+        </label>
+        <label>
+          Senha de acesso
+          <input type="text" formControlName="senha" placeholder="mínimo 6 caracteres" />
+        </label>
+        <label>
+          Telefone (opcional)
+          <input type="tel" formControlName="telefone" placeholder="(00) 00000-0000" />
+        </label>
+      </div>
+
+      @if (pacientesLista().length > 0) {
+        <div class="pacientes-pick">
+          <span class="pick-label">Vincular a pacientes (opcional)</span>
+          <div class="pick-list">
+            @for (p of pacientesLista(); track p.id) {
+              <label class="chk">
+                <input type="checkbox" (change)="alternarPaciente(p.id, $any($event.target).checked)" />
+                <span>{{ p.nome }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+
+      <button class="btn-primary" type="submit" [disabled]="salvandoCuidador()">
+        {{ salvandoCuidador() ? 'Salvando…' : 'Cadastrar cuidador' }}
+      </button>
     </form>
   }
 

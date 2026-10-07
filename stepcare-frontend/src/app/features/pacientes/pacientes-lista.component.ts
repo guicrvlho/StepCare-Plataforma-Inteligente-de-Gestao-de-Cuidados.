@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { PacienteService } from '../../core/services/paciente.service';
 import { TurnoService } from '../../core/services/turno.service';
@@ -20,34 +19,22 @@ const TAG_MODULO: Record<Paciente['moduloAtivo'], { texto: string; cor: string }
 @Component({
   selector: 'app-pacientes-lista',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink],
   templateUrl: './pacientes-lista.component.html',
   styleUrl: './pacientes-lista.component.scss',
 })
 export class PacientesListaComponent implements OnInit {
   private readonly pacienteService = inject(PacienteService);
   private readonly turnoService = inject(TurnoService);
-  private readonly fb = inject(FormBuilder);
 
   protected readonly pacientes = signal<Paciente[]>([]);
   protected readonly pacientesEmAtendimento = signal<Set<string>>(new Set());
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
-  protected readonly mostrarFormulario = signal(false);
 
   protected readonly busca = signal('');
   protected readonly filtro = signal<Filtro>('todos');
   protected readonly visualizacao = signal<Visualizacao>('grade');
-
-  readonly form = this.fb.nonNullable.group({
-    nome: ['', Validators.required],
-    dataNascimento: ['', Validators.required],
-    moduloAtivo: ['IDOSO' as 'IDOSO' | 'TEA' | 'AMBOS', Validators.required],
-    contatoEmergencia: [''],
-    alergias: [''],
-    fobias: [''],
-    medicoResponsavel: [''],
-  });
 
   protected readonly pacientesFiltrados = computed(() => {
     const termo = this.busca().trim().toLowerCase();
@@ -112,20 +99,5 @@ export class PacientesListaComponent implements OnInit {
 
   protected telefone(paciente: Paciente): string | null {
     return extrairTelefone(paciente.contatoEmergencia);
-  }
-
-  async salvar(): Promise<void> {
-    if (this.form.invalid) {
-      return;
-    }
-    this.erro.set(null);
-    try {
-      await firstValueFrom(this.pacienteService.criar(this.form.getRawValue()));
-      this.form.reset({ moduloAtivo: 'IDOSO' });
-      this.mostrarFormulario.set(false);
-      this.carregar();
-    } catch {
-      this.erro.set('Não foi possível cadastrar o paciente. Confira os campos obrigatórios.');
-    }
   }
 }

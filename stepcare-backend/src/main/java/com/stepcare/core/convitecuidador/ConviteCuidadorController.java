@@ -2,8 +2,10 @@ package com.stepcare.core.convitecuidador;
 
 import com.stepcare.common.security.CurrentUserProvider;
 import com.stepcare.core.convitecuidador.dto.AceitarConviteRequest;
+import com.stepcare.core.convitecuidador.dto.AutoCadastroCuidadorRequest;
 import com.stepcare.core.convitecuidador.dto.ConviteResponse;
 import com.stepcare.core.convitecuidador.dto.CriarConviteRequest;
+import com.stepcare.core.convitecuidador.dto.CriarCuidadorRequest;
 import com.stepcare.core.usuario.dto.UsuarioResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,6 +29,18 @@ public class ConviteCuidadorController {
     public ConviteCuidadorController(ConviteCuidadorService conviteCuidadorService, CurrentUserProvider currentUserProvider) {
         this.conviteCuidadorService = conviteCuidadorService;
         this.currentUserProvider = currentUserProvider;
+    }
+
+    @PostMapping
+    public ResponseEntity<UsuarioResponse> criarCuidador(@Valid @RequestBody CriarCuidadorRequest request) {
+        UsuarioResponse response = conviteCuidadorService.criarCuidador(currentUserProvider.getCurrentUser(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/auto-cadastro")
+    public ResponseEntity<UsuarioResponse> autoCadastrar(@Valid @RequestBody AutoCadastroCuidadorRequest request) {
+        UsuarioResponse response = conviteCuidadorService.autoCadastrar(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/convites")

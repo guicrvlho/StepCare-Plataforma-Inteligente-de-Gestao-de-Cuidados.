@@ -1,0 +1,75 @@
+<div class="form-page">
+  <div class="breadcrumb">
+    <a routerLink="/responsavel/medicamentos">Medicações</a>
+    <span>/</span>
+    <span class="atual">{{ titulo() }}</span>
+  </div>
+
+  <header>
+    <h1>{{ titulo() }}</h1>
+    @if (pacienteNome()) {
+      <p>Para <strong>{{ pacienteNome() }}</strong></p>
+    }
+  </header>
+
+  @if (erro()) {
+    <p class="estado erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="estado">Carregando…</p>
+  } @else {
+    <form class="card" [formGroup]="form" (ngSubmit)="salvar()">
+      <label>
+        Nome
+        <input type="text" formControlName="nome" />
+      </label>
+      <label>
+        Dosagem
+        <input type="text" formControlName="dosagem" placeholder="ex.: 50mg" />
+      </label>
+      <label>
+        Via
+        <input type="text" formControlName="via" placeholder="ex.: oral" />
+      </label>
+      <label>
+        Categoria
+        <select formControlName="categoria">
+          @for (c of categorias; track c) {
+            <option [value]="c">{{ categoriaLabel[c] }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Horários (separados por vírgula)
+        <input type="text" formControlName="horarios" placeholder="ex.: 08:00, 20:00" />
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" formControlName="exigeFoto" />
+        Exige foto para confirmar a dose
+      </label>
+
+      @if (modo() === 'criar') {
+        <label>
+          Quantidade inicial em estoque
+          <input type="number" formControlName="quantidadeInicial" min="0" />
+        </label>
+        <label>
+          Alertar quando restar
+          <input type="number" formControlName="quantidadeMinimaAlerta" min="0" />
+        </label>
+        <label>
+          Unidade
+          <input type="text" formControlName="unidade" placeholder="ex.: comprimido" />
+        </label>
+      }
+
+      <div class="acoes">
+        <a class="btn-ghost" routerLink="/responsavel/medicamentos">Cancelar</a>
+        <button class="btn-primary" type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

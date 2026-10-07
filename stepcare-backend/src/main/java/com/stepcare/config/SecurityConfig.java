@@ -17,6 +17,8 @@ public class SecurityConfig {
     /** Rotas sem autenticação: são os próprios pontos de entrada de quem ainda não tem conta/token. */
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/familias",                       // onboarding: cria a família + o usuário Responsável
+            "/api/familias/autocuidado",           // onboarding de autocuidado: família + usuário + paciente de si mesmo
+            "/api/cuidadores/auto-cadastro",       // auto-cadastro do Cuidador (vínculo vem depois)
             "/api/cuidadores/convites/*/aceitar",  // aceite de convite = auto-registro do Cuidador
             "/api/auth/login"                      // login com e-mail e senha
     };

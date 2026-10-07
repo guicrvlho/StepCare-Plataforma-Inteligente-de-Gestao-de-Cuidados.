@@ -9,50 +9,12 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8ea0c8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input #buscaInput type="text" placeholder="Buscar paciente" (input)="busca.set(buscaInput.value)" />
       </label>
-      <button class="btn-primary" type="button" (click)="mostrarFormulario.set(!mostrarFormulario())">
+      <a class="btn-primary" routerLink="/responsavel/pacientes/novo">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        {{ mostrarFormulario() ? 'Cancelar' : 'Novo paciente' }}
-      </button>
+        Novo paciente
+      </a>
     </div>
   </header>
-
-  @if (mostrarFormulario()) {
-    <form class="form-novo" [formGroup]="form" (ngSubmit)="salvar()">
-      <label>
-        Nome
-        <input type="text" formControlName="nome" />
-      </label>
-      <label>
-        Data de nascimento
-        <input type="date" formControlName="dataNascimento" />
-      </label>
-      <label>
-        Módulo
-        <select formControlName="moduloAtivo">
-          <option value="IDOSO">Idoso</option>
-          <option value="TEA">TEA</option>
-          <option value="AMBOS">Ambos</option>
-        </select>
-      </label>
-      <label>
-        Contato de emergência
-        <input type="text" formControlName="contatoEmergencia" placeholder="ex.: João - (11) 98888-0000" />
-      </label>
-      <label>
-        Alergias
-        <textarea formControlName="alergias" rows="2"></textarea>
-      </label>
-      <label>
-        Fobias
-        <textarea formControlName="fobias" rows="2"></textarea>
-      </label>
-      <label>
-        Médico responsável
-        <input type="text" formControlName="medicoResponsavel" />
-      </label>
-      <button class="btn-primary" type="submit">Salvar</button>
-    </form>
-  }
 
   @if (erro()) {
     <p class="estado erro">{{ erro() }}</p>
@@ -102,6 +64,10 @@
             <a [routerLink]="['/responsavel/pacientes', p.id]">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
               Ficha
+            </a>
+            <a [routerLink]="['/responsavel/pacientes', p.id, 'editar']">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              Editar
             </a>
             @if (telefone(p); as tel) {
               <a [href]="'tel:' + tel">

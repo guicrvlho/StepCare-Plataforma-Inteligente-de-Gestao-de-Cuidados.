@@ -7,6 +7,7 @@ import com.stepcare.core.paciente.dto.PacienteResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,5 +50,11 @@ public class PacienteController {
     @PutMapping("/{id}")
     public PacienteResponse atualizar(@PathVariable UUID id, @Valid @RequestBody AtualizarPacienteRequest request) {
         return pacienteService.atualizar(currentUserProvider.getCurrentUser(), id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> inativar(@PathVariable UUID id) {
+        pacienteService.inativar(currentUserProvider.getCurrentUser(), id);
+        return ResponseEntity.noContent().build();
     }
 }

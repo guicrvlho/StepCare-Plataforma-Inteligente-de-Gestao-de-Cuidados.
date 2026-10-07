@@ -1,5 +1,6 @@
 target/
 uploads/
+pgdata/
 *.log
 .idea/
 *.iml

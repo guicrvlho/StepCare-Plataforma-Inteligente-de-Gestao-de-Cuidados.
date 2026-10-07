@@ -18,7 +18,9 @@ public record OcorrenciaResponse(
         boolean temFoto,
         UUID registradoPorId,
         String registradoPorNome,
-        Instant criadoEm
+        Instant criadoEm,
+        Double posicaoX,
+        Double posicaoY
 ) {
 
     public static OcorrenciaResponse from(Ocorrencia ocorrencia) {
@@ -32,6 +34,8 @@ public record OcorrenciaResponse(
                 ocorrencia.getFotoUrl() != null,
                 ocorrencia.getRegistradoPor().getId(),
                 ocorrencia.getRegistradoPor().getNome(),
-                ocorrencia.getCriadoEm());
+                ocorrencia.getCriadoEm(),
+                ocorrencia.getPosicaoX(),
+                ocorrencia.getPosicaoY());
     }
 }

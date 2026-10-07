@@ -1,0 +1,23 @@
+<div class="ad-banner" (touchstart)="aoTocarInicio($event)" (touchend)="aoTocarFim($event)">
+  <div class="trilho" [style.transform]="'translateX(-' + (indiceAtual() * 100) + '%)'">
+    @for (a of anuncios; track a.farmacia) {
+      <div class="slide" [style.background]="a.gradiente">
+        <span class="selo">{{ a.selo }}</span>
+        <div class="corpo">
+          <div class="farmacia">{{ a.farmacia }}</div>
+          <div class="oferta">{{ a.oferta }}</div>
+        </div>
+        <button type="button" class="cta">Ver oferta</button>
+      </div>
+    }
+  </div>
+
+  <button type="button" class="seta esquerda" (click)="anterior()" aria-label="Anúncio anterior">‹</button>
+  <button type="button" class="seta direita" (click)="proximo()" aria-label="Próximo anúncio">›</button>
+
+  <div class="pontos">
+    @for (a of anuncios; track a.farmacia; let i = $index) {
+      <button type="button" class="ponto" [class.ativo]="i === indiceAtual()" (click)="irPara(i)" [attr.aria-label]="'Ir para anúncio ' + (i + 1)"></button>
+    }
+  </div>
+</div>

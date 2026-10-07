@@ -1,6 +1,7 @@
 package com.stepcare.core.familia;
 
 import com.stepcare.common.security.CurrentUserProvider;
+import com.stepcare.core.familia.dto.AutocuidadoRequest;
 import com.stepcare.core.familia.dto.CriarFamiliaRequest;
 import com.stepcare.core.familia.dto.FamiliaResponse;
 import com.stepcare.core.familia.dto.OnboardingResponse;
@@ -28,6 +29,12 @@ public class FamiliaController {
     @PostMapping
     public ResponseEntity<OnboardingResponse> criar(@Valid @RequestBody CriarFamiliaRequest request) {
         OnboardingResponse response = familiaService.criarFamilia(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/autocuidado")
+    public ResponseEntity<OnboardingResponse> criarAutocuidado(@Valid @RequestBody AutocuidadoRequest request) {
+        OnboardingResponse response = familiaService.criarAutocuidado(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

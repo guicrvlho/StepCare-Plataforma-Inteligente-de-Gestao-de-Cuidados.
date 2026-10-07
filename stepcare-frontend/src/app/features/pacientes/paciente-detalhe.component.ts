@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
@@ -10,7 +10,7 @@ import { TurnoService } from '../../core/services/turno.service';
 import { DoseService } from '../../core/services/dose.service';
 import { OcorrenciaService } from '../../core/services/ocorrencia.service';
 import { Paciente } from '../../core/models/paciente.model';
-import { CategoriaMedicamento, Medicamento } from '../../core/models/medicamento.model';
+import { Medicamento } from '../../core/models/medicamento.model';
 import { CuidadorPaciente } from '../../core/models/cuidador-paciente.model';
 import { Usuario } from '../../core/models/usuario.model';
 import { Turno } from '../../core/models/turno.model';
@@ -19,16 +19,18 @@ import { GravidadeOcorrencia, Ocorrencia, TipoOcorrencia } from '../../core/mode
 import { calcularIdade, formatarDataHora, horaCurta } from '../../core/utils/data.util';
 import { extrairTelefone } from '../../core/utils/telefone.util';
 import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-paciente-detalhe',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent],
   templateUrl: './paciente-detalhe.component.html',
   styleUrl: './paciente-detalhe.component.scss',
 })
 export class PacienteDetalheComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly pacienteService = inject(PacienteService);
   private readonly medicamentoService = inject(MedicamentoService);
@@ -56,22 +58,12 @@ export class PacienteDetalheComponent implements OnInit {
   readonly erro = signal<string | null>(null);
   readonly acaoErro = signal<string | null>(null);
 
-  readonly mostrarFormMedicamento = signal(false);
   readonly mostrarFormVinculo = signal(false);
   readonly mostrarFormOcorrencia = signal(false);
-  readonly mostrarFormEditar = signal(false);
 
-  readonly formMedicamento = this.fb.nonNullable.group({
-    nome: ['', Validators.required],
-    dosagem: ['', Validators.required],
-    via: [''],
-    categoria: ['OUTRO' as CategoriaMedicamento, Validators.required],
-    horarios: ['', Validators.required],
-    exigeFoto: [false],
-    quantidadeInicial: [0, [Validators.required, Validators.min(0)]],
-    quantidadeMinimaAlerta: [0, [Validators.required, Validators.min(0)]],
-    unidade: ['comprimido', Validators.required],
-  });
+  readonly medicamentoParaRemover = signal<Medicamento | null>(null);
+  readonly cuidadorParaDesvincular = signal<CuidadorPaciente | null>(null);
+  readonly confirmandoExclusaoPaciente = signal(false);
 
   readonly formVinculo = this.fb.nonNullable.group({
     cuidadorId: ['', Validators.required],
@@ -81,16 +73,6 @@ export class PacienteDetalheComponent implements OnInit {
     tipo: ['OUTRO' as TipoOcorrencia, Validators.required],
     gravidade: ['BAIXA' as GravidadeOcorrencia, Validators.required],
     descricao: [''],
-  });
-
-  readonly formEditar = this.fb.nonNullable.group({
-    nome: ['', Validators.required],
-    dataNascimento: ['', Validators.required],
-    moduloAtivo: ['IDOSO' as Paciente['moduloAtivo'], Validators.required],
-    contatoEmergencia: [''],
-    alergias: [''],
-    fobias: [''],
-    medicoResponsavel: [''],
   });
 
   protected readonly idade = computed(() => {
@@ -191,84 +173,17 @@ export class PacienteDetalheComponent implements OnInit {
       .finally(() => this.carregando.set(false));
   }
 
-  iniciarEdicao(): void {
-    const paciente = this.paciente();
-    if (!paciente) {
-      return;
-    }
-    this.formEditar.setValue({
-      nome: paciente.nome,
-      dataNascimento: paciente.dataNascimento,
-      moduloAtivo: paciente.moduloAtivo,
-      contatoEmergencia: paciente.contatoEmergencia ?? '',
-      alergias: paciente.alergias ?? '',
-      fobias: paciente.fobias ?? '',
-      medicoResponsavel: paciente.medicoResponsavel ?? '',
-    });
-    this.mostrarFormEditar.set(true);
-  }
-
-  async salvarEdicao(): Promise<void> {
-    if (this.formEditar.invalid) {
-      return;
-    }
+  async confirmarRemocaoMedicamento(): Promise<void> {
+    const m = this.medicamentoParaRemover();
+    if (!m) return;
     this.acaoErro.set(null);
     try {
-      await firstValueFrom(this.pacienteService.atualizar(this.pacienteId, this.formEditar.getRawValue()));
-      this.mostrarFormEditar.set(false);
-      this.carregarTudo();
-    } catch {
-      this.acaoErro.set('Não foi possível salvar as alterações da ficha.');
-    }
-  }
-
-  async salvarMedicamento(): Promise<void> {
-    if (this.formMedicamento.invalid) {
-      return;
-    }
-    const valores = this.formMedicamento.getRawValue();
-    const horarios = valores.horarios
-      .split(',')
-      .map((h) => h.trim())
-      .filter((h) => h.length > 0)
-      .map((h) => (h.length === 5 ? `${h}:00` : h));
-
-    this.acaoErro.set(null);
-    try {
-      await firstValueFrom(
-        this.medicamentoService.criar(this.pacienteId, {
-          nome: valores.nome,
-          dosagem: valores.dosagem,
-          via: valores.via || null,
-          categoria: valores.categoria,
-          horarios,
-          exigeFoto: valores.exigeFoto,
-          quantidadeInicial: Number(valores.quantidadeInicial),
-          quantidadeMinimaAlerta: Number(valores.quantidadeMinimaAlerta),
-          unidade: valores.unidade,
-        }),
-      );
-      this.formMedicamento.reset({
-        exigeFoto: false,
-        categoria: 'OUTRO',
-        quantidadeInicial: 0,
-        quantidadeMinimaAlerta: 0,
-        unidade: 'comprimido',
-      });
-      this.mostrarFormMedicamento.set(false);
-      this.carregarTudo();
-    } catch {
-      this.acaoErro.set('Não foi possível cadastrar o medicamento. Confira os horários (ex.: 08:00, 20:00).');
-    }
-  }
-
-  async inativarMedicamento(id: string): Promise<void> {
-    this.acaoErro.set(null);
-    try {
-      await firstValueFrom(this.medicamentoService.inativar(id));
+      await firstValueFrom(this.medicamentoService.inativar(m.id));
       this.carregarTudo();
     } catch {
       this.acaoErro.set('Não foi possível remover o medicamento.');
+    } finally {
+      this.medicamentoParaRemover.set(null);
     }
   }
 
@@ -328,13 +243,28 @@ export class PacienteDetalheComponent implements OnInit {
     }
   }
 
-  async desvincularCuidador(cuidadorId: string): Promise<void> {
+  async confirmarDesvinculo(): Promise<void> {
+    const v = this.cuidadorParaDesvincular();
+    if (!v) return;
     this.acaoErro.set(null);
     try {
-      await firstValueFrom(this.cuidadorService.desvincular(this.pacienteId, cuidadorId));
+      await firstValueFrom(this.cuidadorService.desvincular(this.pacienteId, v.cuidadorId));
       this.carregarTudo();
     } catch {
       this.acaoErro.set('Não foi possível desvincular este cuidador.');
+    } finally {
+      this.cuidadorParaDesvincular.set(null);
+    }
+  }
+
+  async confirmarExclusaoPaciente(): Promise<void> {
+    this.acaoErro.set(null);
+    try {
+      await firstValueFrom(this.pacienteService.inativar(this.pacienteId));
+      this.router.navigateByUrl('/responsavel/pacientes');
+    } catch {
+      this.acaoErro.set('Não foi possível remover este paciente.');
+      this.confirmandoExclusaoPaciente.set(false);
     }
   }
 

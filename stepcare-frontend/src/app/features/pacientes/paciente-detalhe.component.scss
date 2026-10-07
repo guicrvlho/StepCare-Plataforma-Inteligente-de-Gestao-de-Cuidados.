@@ -242,6 +242,15 @@ a {
       background: var(--surface);
     }
 
+    &.danger {
+      border-color: #f3c6cd;
+      color: #d33e56;
+
+      &:hover {
+        background: #fdeaec;
+      }
+    }
+
     &:disabled {
       opacity: 0.6;
       cursor: not-allowed;

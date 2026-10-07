@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface PacienteRepository extends JpaRepository<Paciente, UUID> {
 
-    List<Paciente> findByFamiliaId(UUID familiaId);
+    List<Paciente> findByFamiliaIdAndAtivoTrue(UUID familiaId);
 
     /** Uso obrigatório em toda leitura de paciente por id, para reforçar isolamento por tenant. */
     Optional<Paciente> findByIdAndFamiliaId(UUID id, UUID familiaId);

@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { PacienteService } from '../../core/services/paciente.service';
@@ -9,6 +10,7 @@ import { Paciente } from '../../core/models/paciente.model';
 import { CategoriaMedicamento, Medicamento } from '../../core/models/medicamento.model';
 import { DosePendente, DoseRegistro } from '../../core/models/dose.model';
 import { Turno } from '../../core/models/turno.model';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 
 type Filtro = 'todos' | 'hoje' | 'estoque-baixo' | 'suspensos';
 
@@ -62,7 +64,7 @@ function calcularProgresso(medicamento: Medicamento): number {
 @Component({
   selector: 'app-medicamentos',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent],
   templateUrl: './medicamentos.component.html',
   styleUrl: './medicamentos.component.scss',
 })
@@ -81,7 +83,6 @@ export class MedicamentosComponent implements OnInit {
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
-  protected readonly mostrarFormNovo = signal(false);
 
   protected readonly busca = signal('');
   protected readonly filtro = signal<Filtro>('todos');
@@ -94,18 +95,6 @@ export class MedicamentosComponent implements OnInit {
 
   protected readonly estoqueEditandoId = signal<string | null>(null);
   protected readonly acaoErro = signal<string | null>(null);
-
-  readonly form = this.fb.nonNullable.group({
-    nome: ['', Validators.required],
-    dosagem: ['', Validators.required],
-    via: [''],
-    categoria: ['OUTRO' as CategoriaMedicamento, Validators.required],
-    horarios: ['', Validators.required],
-    exigeFoto: [false],
-    quantidadeInicial: [0, [Validators.required, Validators.min(0)]],
-    quantidadeMinimaAlerta: [0, [Validators.required, Validators.min(0)]],
-    unidade: ['comprimido', Validators.required],
-  });
 
   readonly formEstoque = this.fb.nonNullable.group({
     quantidadeAtual: [0, [Validators.required, Validators.min(0)]],
@@ -282,41 +271,6 @@ export class MedicamentosComponent implements OnInit {
     }
   }
 
-  async salvarMedicamento(): Promise<void> {
-    const paciente = this.paciente();
-    if (this.form.invalid || !paciente) {
-      return;
-    }
-    const valores = this.form.getRawValue();
-    const horarios = valores.horarios
-      .split(',')
-      .map((h) => h.trim())
-      .filter((h) => h.length > 0)
-      .map((h) => (h.length === 5 ? `${h}:00` : h));
-
-    this.erro.set(null);
-    try {
-      await firstValueFrom(
-        this.medicamentoService.criar(paciente.id, {
-          nome: valores.nome,
-          dosagem: valores.dosagem,
-          via: valores.via || null,
-          categoria: valores.categoria,
-          horarios,
-          exigeFoto: valores.exigeFoto,
-          quantidadeInicial: Number(valores.quantidadeInicial),
-          quantidadeMinimaAlerta: Number(valores.quantidadeMinimaAlerta),
-          unidade: valores.unidade,
-        }),
-      );
-      this.form.reset({ exigeFoto: false, categoria: 'OUTRO', quantidadeInicial: 0, quantidadeMinimaAlerta: 0, unidade: 'comprimido' });
-      this.mostrarFormNovo.set(false);
-      this.recarregarSilenciosamente();
-    } catch {
-      this.erro.set('Não foi possível cadastrar o medicamento. Confira os horários (ex.: 08:00, 20:00).');
-    }
-  }
-
   iniciarReporEstoque(m: Medicamento): void {
     this.estoqueEditandoId.set(m.id);
     this.formEstoque.setValue({ quantidadeAtual: m.estoque.quantidadeAtual });
@@ -358,13 +312,23 @@ export class MedicamentosComponent implements OnInit {
     }
   }
 
-  async remover(m: Medicamento): Promise<void> {
+  protected readonly medicamentoParaRemover = signal<Medicamento | null>(null);
+
+  protected pedirConfirmacaoRemocao(m: Medicamento): void {
+    this.medicamentoParaRemover.set(m);
+  }
+
+  async confirmarRemocao(): Promise<void> {
+    const m = this.medicamentoParaRemover();
+    if (!m) return;
     this.acaoErro.set(null);
     try {
       await firstValueFrom(this.medicamentoService.inativar(m.id));
       this.recarregarSilenciosamente();
     } catch {
       this.acaoErro.set('Não foi possível remover o medicamento.');
+    } finally {
+      this.medicamentoParaRemover.set(null);
     }
   }
 

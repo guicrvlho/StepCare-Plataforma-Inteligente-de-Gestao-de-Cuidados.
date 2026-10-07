@@ -1,0 +1,55 @@
+<div #host class="body-map" [class.expandido]="expandido()">
+  <canvas #canvas></canvas>
+
+  @if (carregando()) {
+    <div class="estado-overlay">Carregando modelo…</div>
+  } @else if (erro()) {
+    <div class="estado-overlay erro">Não foi possível carregar o modelo 3D.</div>
+  } @else if (editavel() && marcacoes().length === 0) {
+    <div class="dica">Toque no corpo para marcar um ponto</div>
+  }
+
+  <div class="controles">
+    <button type="button" (click)="zoom(0.8)" aria-label="Aproximar">+</button>
+    <button type="button" (click)="zoom(1.25)" aria-label="Afastar">−</button>
+    <button type="button" class="expandir" (click)="alternarExpandido()" [attr.aria-label]="expandido() ? 'Fechar' : 'Expandir'">
+      @if (expandido()) {
+        ✕
+      } @else {
+        ⤢
+      }
+    </button>
+  </div>
+
+  @if (selecionado(); as m) {
+    <div class="badge" [style.left.px]="m.x" [style.top.px]="m.y">
+      @if (m.novo) {
+        <div class="texto">
+          <input
+            type="text"
+            placeholder="O que é isso? (ex.: dor no joelho)"
+            [ngModel]="novaDescricao()"
+            (ngModelChange)="novaDescricao.set($event)"
+            (keydown.enter)="salvarNovoPin()"
+            autofocus
+          />
+          <div class="acoes-badge">
+            <button type="button" class="cancelar" (click)="fecharBadge()">Cancelar</button>
+            <button type="button" class="salvar" [disabled]="!novaDescricao().trim() || salvando()" (click)="salvarNovoPin()">Salvar</button>
+          </div>
+        </div>
+      } @else {
+        <span class="ponto"></span>
+        <div class="texto">
+          <div class="titulo">{{ m.titulo }}</div>
+          @if (editavel()) {
+            <button type="button" class="remover" [disabled]="salvando()" (click)="removerMarcacao()">Remover</button>
+          }
+        </div>
+        <button type="button" class="fechar" (click)="fecharBadge()" aria-label="Fechar">✕</button>
+      }
+    </div>
+  }
+
+  <span class="credito">Modelo 3D: Cesium/AGI · CC BY 4.0</span>
+</div>

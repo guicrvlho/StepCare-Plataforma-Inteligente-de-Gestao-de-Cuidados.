@@ -13,6 +13,8 @@ import { DosePendente } from '../../core/models/dose.model';
 import { Ocorrencia } from '../../core/models/ocorrencia.model';
 import { Medicamento } from '../../core/models/medicamento.model';
 import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
+import { BodyMapComponent } from '../../shared/body-map/body-map.component';
+import { AdBannerComponent } from '../../shared/ad-banner/ad-banner.component';
 import { calcularIdade, formatarDataHora } from '../../core/utils/data.util';
 import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
 
@@ -25,7 +27,7 @@ function mesmoDia(a: Date, b: Date): boolean {
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [RouterLink, SidebarComponent],
+  imports: [RouterLink, SidebarComponent, BodyMapComponent, AdBannerComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
 })

@@ -1,0 +1,187 @@
+<div class="escalas-page">
+  <header>
+    <div>
+      <h1>Escala de turnos</h1>
+      <p>Monte o calendário de quem cuida de quem e quando</p>
+    </div>
+    <button class="btn-primary" type="button" (click)="abrirForm()" [disabled]="!temPreRequisitos()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Novo turno
+    </button>
+  </header>
+
+  <div class="controls">
+    <div class="tabs">
+      <button type="button" [class.on]="modo() === 'cuidador'" (click)="modo.set('cuidador')">POR CUIDADOR</button>
+      <button type="button" [class.on]="modo() === 'paciente'" (click)="modo.set('paciente')">POR PACIENTE</button>
+    </div>
+    <div class="week-nav">
+      <button type="button" (click)="semanaAnterior()" aria-label="Semana anterior">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <span class="week-label">{{ rotuloSemana() }}</span>
+      <button type="button" (click)="semanaProxima()" aria-label="Próxima semana">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="btn-hoje" (click)="semanaAtual()">Hoje</button>
+    </div>
+  </div>
+
+  @if (erro()) {
+    <p class="estado erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="estado">Carregando…</p>
+  } @else if (!temPreRequisitos()) {
+    <div class="vazio">
+      <h2>Faltam dados para montar a escala</h2>
+      <p>Você precisa de pelo menos um cuidador e um paciente cadastrados para agendar turnos.</p>
+    </div>
+  } @else if (linhas().length === 0) {
+    <div class="vazio">
+      <h2>Nenhum {{ modo() }} cadastrado</h2>
+      <p>Cadastre {{ modo() === 'cuidador' ? 'um cuidador' : 'um paciente' }} para vê-lo no calendário.</p>
+    </div>
+  } @else {
+    <div class="cal-wrap">
+      <table class="cal">
+        <thead>
+          <tr>
+            <th class="col-nome">{{ modo() === 'cuidador' ? 'Cuidador' : 'Paciente' }}</th>
+            @for (d of dias(); track d.chave) {
+              <th [class.hoje]="d.hoje">
+                <span class="d-nome">{{ d.rotulo }}</span>
+                <span class="d-num">{{ d.numero }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of linhas(); track linha.id) {
+            <tr>
+              <th class="col-nome" scope="row">{{ linha.nome }}</th>
+              @for (d of dias(); track d.chave) {
+                <td [class.hoje]="d.hoje">
+                  @for (e of linha.porDia.get(d.chave) ?? []; track e.id) {
+                    <div class="turno">
+                      <span class="t-hora">{{ hora(e.inicio) }}–{{ hora(e.fim) }}</span>
+                      <span class="t-quem">{{ outroNome(e) }}</span>
+                      @if (e.observacao) {
+                        <span class="t-obs">{{ e.observacao }}</span>
+                      }
+                      <button type="button" class="t-del" (click)="excluir(e)" aria-label="Remover turno">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                  }
+                  <button type="button" class="add-cell" (click)="abrirForm(linha.id, d.chave)" aria-label="Adicionar turno">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Visão de agenda (mobile): dias empilhados em vez da tabela larga -->
+    <div class="cal-mobile">
+      @for (a of agenda(); track a.dia.chave) {
+        <section class="m-day" [class.hoje]="a.dia.hoje">
+          <header class="m-day-head">
+            <div class="m-day-date">
+              <span class="m-dow">{{ a.dia.rotulo }}</span>
+              <span class="m-num">{{ a.dia.numero }}</span>
+            </div>
+            <button type="button" class="m-add" (click)="abrirForm(undefined, a.dia.chave)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Turno
+            </button>
+          </header>
+
+          @for (item of a.itens; track item.escala.id) {
+            <div class="m-turno">
+              <span class="m-hora">{{ hora(item.escala.inicio) }}<br />{{ hora(item.escala.fim) }}</span>
+              <div class="m-info">
+                <div class="m-linha">{{ item.linhaNome }}</div>
+                <div class="m-outro">{{ modo() === 'cuidador' ? 'Paciente' : 'Cuidador' }}: {{ outroNome(item.escala) }}</div>
+                @if (item.escala.observacao) {
+                  <div class="m-obs">{{ item.escala.observacao }}</div>
+                }
+              </div>
+              <button type="button" class="m-del" (click)="excluir(item.escala)" aria-label="Remover turno">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          } @empty {
+            <p class="m-vazio">Sem turnos neste dia</p>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>
+
+@if (mostrarForm()) {
+  <div class="modal-overlay" (click)="fecharForm()">
+    <form class="modal" [formGroup]="form" (ngSubmit)="salvar()" (click)="$event.stopPropagation()">
+      <h2>Novo turno</h2>
+
+      <label>
+        Cuidador
+        <select formControlName="cuidadorId">
+          <option value="" disabled>Selecione…</option>
+          @for (c of cuidadores(); track c.id) {
+            <option [value]="c.id">{{ c.nome }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Paciente
+        <select formControlName="pacienteId">
+          <option value="" disabled>Selecione…</option>
+          @for (p of pacientes(); track p.id) {
+            <option [value]="p.id">{{ p.nome }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Data
+        <input type="date" formControlName="data" />
+      </label>
+
+      <div class="row-2">
+        <label>
+          Início
+          <input type="time" formControlName="horaInicio" />
+        </label>
+        <label>
+          Fim
+          <input type="time" formControlName="horaFim" />
+        </label>
+      </div>
+
+      <label>
+        Observação (opcional)
+        <input type="text" formControlName="observacao" placeholder="Ex.: levar para fisioterapia" />
+      </label>
+
+      <label>
+        Repetir nas próximas semanas
+        <input type="number" formControlName="repetirSemanas" min="0" max="52" />
+        <small>0 = só este turno. Ex.: 3 cria também nas 3 semanas seguintes, no mesmo dia e horário.</small>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" (click)="fecharForm()">Cancelar</button>
+        <button type="submit" class="btn-primary" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar turno' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

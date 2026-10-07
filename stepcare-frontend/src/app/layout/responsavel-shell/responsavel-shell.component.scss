@@ -24,3 +24,9 @@
     padding: 20px 18px;
   }
 }
+
+@media (max-width: 640px) {
+  .shell-main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

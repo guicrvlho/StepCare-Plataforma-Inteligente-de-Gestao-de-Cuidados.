@@ -1,0 +1,68 @@
+<div class="form-page">
+  <div class="breadcrumb">
+    <a routerLink="/responsavel/pacientes">Pacientes</a>
+    <span>/</span>
+    <span class="atual">{{ titulo() }}</span>
+  </div>
+
+  <header>
+    <h1>{{ titulo() }}</h1>
+    <p>
+      @if (modo() === 'editar') {
+        Atualize os dados da ficha do paciente.
+      } @else {
+        Cadastre um novo paciente para começar a acompanhar o cuidado.
+      }
+    </p>
+  </header>
+
+  @if (erro()) {
+    <p class="estado erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="estado">Carregando…</p>
+  } @else {
+    <form class="card" [formGroup]="form" (ngSubmit)="salvar()">
+      <label>
+        Nome
+        <input type="text" formControlName="nome" placeholder="Nome completo" />
+      </label>
+      <label>
+        Data de nascimento
+        <input type="date" formControlName="dataNascimento" />
+      </label>
+      <label>
+        Módulo
+        <select formControlName="moduloAtivo">
+          <option value="IDOSO">Idoso</option>
+          <option value="TEA">TEA</option>
+          <option value="AMBOS">Ambos</option>
+        </select>
+      </label>
+      <label>
+        Contato de emergência
+        <input type="text" formControlName="contatoEmergencia" placeholder="ex.: João - (11) 98888-0000" />
+      </label>
+      <label>
+        Alergias
+        <textarea formControlName="alergias" rows="2" placeholder="ex.: Dipirona, Penicilina"></textarea>
+      </label>
+      <label>
+        Fobias
+        <textarea formControlName="fobias" rows="2" placeholder="ex.: Medo de escadas"></textarea>
+      </label>
+      <label>
+        Médico responsável
+        <input type="text" formControlName="medicoResponsavel" placeholder="Nome e especialidade" />
+      </label>
+
+      <div class="acoes">
+        <a class="btn-ghost" [routerLink]="voltarPara()">Cancelar</a>
+        <button class="btn-primary" type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

@@ -12,4 +12,6 @@ export interface Ocorrencia {
   registradoPorId: string;
   registradoPorNome: string;
   criadoEm: string;
+  posicaoX: number | null;
+  posicaoY: number | null;
 }

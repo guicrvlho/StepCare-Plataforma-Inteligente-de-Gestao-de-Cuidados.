@@ -59,4 +59,7 @@ public class Paciente extends Auditable {
 
     @Column(name = "medico_responsavel", length = 150)
     private String medicoResponsavel;
+
+    @Column(nullable = false)
+    private boolean ativo = true;
 }

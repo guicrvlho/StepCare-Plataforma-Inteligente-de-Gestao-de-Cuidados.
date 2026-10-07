@@ -11,6 +11,8 @@ public record CriarOcorrenciaRequest(
         @NotNull UUID turnoId,
         @NotNull TipoOcorrencia tipo,
         String descricao,
-        @NotNull GravidadeOcorrencia gravidade
+        @NotNull GravidadeOcorrencia gravidade,
+        Double posicaoX,
+        Double posicaoY
 ) {
 }

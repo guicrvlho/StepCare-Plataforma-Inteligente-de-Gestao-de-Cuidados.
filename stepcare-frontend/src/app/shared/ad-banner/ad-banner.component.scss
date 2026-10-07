@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.ad-banner {
+  position: relative;
+  height: 108px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.trilho {
+  display: flex;
+  height: 100%;
+  transition: transform 0.4s ease;
+}
+
+.slide {
+  flex: 0 0 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  color: #fff;
+  gap: 12px;
+}
+
+.selo {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.corpo {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.farmacia {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.oferta {
+  font-size: 12px;
+  opacity: 0.92;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.cta {
+  flex-shrink: 0;
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1c2340;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.esquerda {
+    left: 8px;
+  }
+
+  &.direita {
+    right: 8px;
+  }
+}
+
+.pontos {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+}
+
+.ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0;
+  cursor: pointer;
+
+  &.ativo {
+    background: #fff;
+    width: 16px;
+    border-radius: 4px;
+  }
+}

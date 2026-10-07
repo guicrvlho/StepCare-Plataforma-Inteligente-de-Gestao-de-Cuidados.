@@ -51,16 +51,18 @@ public class PacienteService {
         return PacienteResponse.from(pacienteRepository.save(paciente));
     }
 
+    @Transactional(readOnly = true)
     public List<PacienteResponse> listar(AuthenticatedUser usuarioAtual) {
         List<Paciente> pacientes = usuarioAtual.role() == RolePrincipal.CUIDADOR
                 ? cuidadorPacienteRepository.findByCuidadorIdAndAtivoTrue(usuarioAtual.usuarioId()).stream()
                     .map(com.stepcare.core.cuidadorpaciente.CuidadorPaciente::getPaciente)
                     .toList()
-                : pacienteRepository.findByFamiliaId(usuarioAtual.familiaId());
+                : pacienteRepository.findByFamiliaIdAndAtivoTrue(usuarioAtual.familiaId());
 
         return pacientes.stream().map(PacienteResponse::from).toList();
     }
 
+    @Transactional(readOnly = true)
     public PacienteResponse buscar(AuthenticatedUser usuarioAtual, UUID pacienteId) {
         return PacienteResponse.from(pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId));
     }
@@ -81,5 +83,13 @@ public class PacienteService {
         paciente.setMedicoResponsavel(request.medicoResponsavel());
 
         return PacienteResponse.from(paciente);
+    }
+
+    @Transactional
+    public void inativar(AuthenticatedUser usuarioAtual, UUID pacienteId) {
+        AuthorizationUtils.exigirRole(usuarioAtual, "Apenas o Responsável pode remover pacientes",
+                RolePrincipal.RESPONSAVEL, RolePrincipal.ADMIN_ORG);
+        Paciente paciente = pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
+        paciente.setAtivo(false);
     }
 }

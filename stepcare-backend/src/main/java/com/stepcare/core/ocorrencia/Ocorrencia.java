@@ -54,6 +54,13 @@ public class Ocorrencia extends Auditable {
     @Column(name = "foto_url", length = 255)
     private String fotoUrl;
 
+    /** Posição do marcador no silhueta do corpo (0-100, relativo à largura/altura do SVG). Nulo quando não se aplica. */
+    @Column(name = "posicao_x")
+    private Double posicaoX;
+
+    @Column(name = "posicao_y")
+    private Double posicaoY;
+
     /** Autor do registro; junto com criadoEm (Auditable) forma a trilha de auditoria exigida pela LGPD. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "registrado_por", nullable = false)

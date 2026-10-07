@@ -41,27 +41,68 @@
         </div>
       </header>
 
+      <app-ad-banner />
+
       <div class="grid">
-        <section class="card">
-          <div class="card-head">
-            <h2>Paciente</h2>
-          </div>
-
-          <div class="paciente-info">
-            <div class="avatar avatar-54"></div>
-            <div class="dados">
-              <div class="t">{{ paciente()!.nome }}</div>
-              <div class="d">{{ idadePaciente() }} anos · módulo {{ paciente()!.moduloAtivo }}</div>
+        <div class="col">
+          <section class="card">
+            <div class="card-head">
+              <h2>Paciente</h2>
             </div>
-          </div>
 
-          <div class="stats">
-            <div class="tile"><div class="k">Alergias</div><div class="v small">{{ paciente()!.alergias || 'Nenhuma informada' }}</div></div>
-            <div class="tile"><div class="k">Fobias</div><div class="v small">{{ paciente()!.fobias || 'Nenhuma informada' }}</div></div>
-            <div class="tile"><div class="k">Médico responsável</div><div class="v small">{{ paciente()!.medicoResponsavel || 'Não informado' }}</div></div>
-            <div class="tile"><div class="k">Contato de emergência</div><div class="v small">{{ paciente()!.contatoEmergencia || 'Não informado' }}</div></div>
-          </div>
-        </section>
+            <div class="paciente-info">
+              <div class="dados">
+                <div class="t">{{ paciente()!.nome }}</div>
+                <div class="d">{{ idadePaciente() }} anos · módulo {{ paciente()!.moduloAtivo }}</div>
+              </div>
+            </div>
+
+            <app-body-map [pacienteId]="paciente()!.id" podeEditar />
+
+            <div class="stats">
+              <div class="tile"><div class="k">Alergias</div><div class="v small">{{ paciente()!.alergias || 'Nenhuma informada' }}</div></div>
+              <div class="tile"><div class="k">Fobias</div><div class="v small">{{ paciente()!.fobias || 'Nenhuma informada' }}</div></div>
+              <div class="tile"><div class="k">Médico responsável</div><div class="v small">{{ paciente()!.medicoResponsavel || 'Não informado' }}</div></div>
+              <div class="tile"><div class="k">Contato de emergência</div><div class="v small">{{ paciente()!.contatoEmergencia || 'Não informado' }}</div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Estoque de medicamentos</h2>
+              <a class="link" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver todos</a>
+            </div>
+            <div class="exams">
+              @for (m of medicamentosAtivos(); track m.id) {
+                <div class="exam">
+                  <div class="sq" [class]="m.estoque.estoqueBaixo ? 'amber' : 'green'"></div>
+                  <div class="t">{{ m.nome }}</div>
+                  <div class="d">{{ m.estoque.quantidadeAtual }} {{ m.estoque.unidade }} @if (m.estoque.estoqueBaixo) { · estoque baixo }</div>
+                </div>
+              } @empty {
+                <p class="estado">Nenhum medicamento cadastrado.</p>
+              }
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Ocorrências recentes</h2>
+              <span class="sub" style="font-weight:600">Últimos registros</span>
+            </div>
+            <div class="list">
+              @for (o of ocorrenciasRecentes(); track o.texto + o.quando) {
+                <div class="row">
+                  <div class="dot" [style.background]="o.cor"></div>
+                  <div class="t" style="flex:1">{{ o.texto }}</div>
+                  <div class="when">{{ o.quando }}</div>
+                </div>
+              } @empty {
+                <p class="estado">Nenhuma ocorrência registrada ainda.</p>
+              }
+            </div>
+          </section>
+        </div>
 
         <div class="col">
           <section class="card">
@@ -126,44 +167,6 @@
             </div>
           </section>
         </div>
-      </div>
-
-      <div class="grid">
-        <section class="card">
-          <div class="card-head">
-            <h2>Estoque de medicamentos</h2>
-            <a class="link" [routerLink]="['/responsavel/pacientes', paciente()!.id]">Ver todos</a>
-          </div>
-          <div class="exams">
-            @for (m of medicamentosAtivos(); track m.id) {
-              <div class="exam">
-                <div class="sq" [class]="m.estoque.estoqueBaixo ? 'amber' : 'green'"></div>
-                <div class="t">{{ m.nome }}</div>
-                <div class="d">{{ m.estoque.quantidadeAtual }} {{ m.estoque.unidade }} @if (m.estoque.estoqueBaixo) { · estoque baixo }</div>
-              </div>
-            } @empty {
-              <p class="estado">Nenhum medicamento cadastrado.</p>
-            }
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <h2>Ocorrências recentes</h2>
-            <span class="sub" style="font-weight:600">Últimos registros</span>
-          </div>
-          <div class="list">
-            @for (o of ocorrenciasRecentes(); track o.texto + o.quando) {
-              <div class="row">
-                <div class="dot" [style.background]="o.cor"></div>
-                <div class="t" style="flex:1">{{ o.texto }}</div>
-                <div class="when">{{ o.quando }}</div>
-              </div>
-            } @empty {
-              <p class="estado">Nenhuma ocorrência registrada ainda.</p>
-            }
-          </div>
-        </section>
       </div>
     }
   </main>

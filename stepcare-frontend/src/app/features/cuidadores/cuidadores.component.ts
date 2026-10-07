@@ -47,6 +47,9 @@ export class CuidadoresComponent implements OnInit {
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
   protected readonly mostrarFormConvite = signal(false);
+  protected readonly mostrarFormCuidador = signal(false);
+  protected readonly salvandoCuidador = signal(false);
+  protected readonly pacientesLista = signal<{ id: string; nome: string }[]>([]);
 
   protected readonly busca = signal('');
   protected readonly filtro = signal<Filtro>('todos');
@@ -54,6 +57,14 @@ export class CuidadoresComponent implements OnInit {
 
   readonly formConvite = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
+  });
+
+  readonly formCuidador = this.fb.nonNullable.group({
+    nome: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    senha: ['', [Validators.required, Validators.minLength(6)]],
+    telefone: [''],
+    pacienteIds: [[] as string[]],
   });
 
   protected readonly cards = computed<CardPessoa[]>(() => {
@@ -152,6 +163,7 @@ export class CuidadoresComponent implements OnInit {
         this.cuidadores.set(cuidadores);
         this.convites.set(convites);
         this.pacientesTotal.set(pacientes.length);
+        this.pacientesLista.set(pacientes.map((p) => ({ id: p.id, nome: p.nome })));
         await this.carregarCoberturaEVinculos(pacientes.map((p) => ({ id: p.id, nome: p.nome })));
       })
       .catch(() => this.erro.set('Não foi possível carregar os cuidadores.'))
@@ -200,6 +212,46 @@ export class CuidadoresComponent implements OnInit {
       this.carregar();
     } catch {
       this.erro.set('Não foi possível enviar o convite (talvez já exista um convite ou cuidador com este e-mail).');
+    }
+  }
+
+  abrirFormCuidador(): void {
+    this.erro.set(null);
+    this.mostrarFormConvite.set(false);
+    this.mostrarFormCuidador.set(!this.mostrarFormCuidador());
+  }
+
+  alternarPaciente(pacienteId: string, marcado: boolean): void {
+    const atuais = this.formCuidador.getRawValue().pacienteIds;
+    const novos = marcado ? [...atuais, pacienteId] : atuais.filter((id) => id !== pacienteId);
+    this.formCuidador.patchValue({ pacienteIds: novos });
+  }
+
+  async salvarCuidador(): Promise<void> {
+    if (this.formCuidador.invalid) {
+      this.formCuidador.markAllAsTouched();
+      return;
+    }
+    this.salvandoCuidador.set(true);
+    this.erro.set(null);
+    const v = this.formCuidador.getRawValue();
+    try {
+      await firstValueFrom(
+        this.cuidadorService.criarCuidador({
+          nome: v.nome,
+          email: v.email,
+          senha: v.senha,
+          telefone: v.telefone || null,
+          pacienteIds: v.pacienteIds,
+        }),
+      );
+      this.formCuidador.reset({ nome: '', email: '', senha: '', telefone: '', pacienteIds: [] });
+      this.mostrarFormCuidador.set(false);
+      this.carregar();
+    } catch {
+      this.erro.set('Não foi possível cadastrar o cuidador (talvez já exista um usuário com este e-mail).');
+    } finally {
+      this.salvandoCuidador.set(false);
     }
   }
 }

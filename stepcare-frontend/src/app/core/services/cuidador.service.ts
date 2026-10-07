@@ -22,6 +22,16 @@ export class CuidadorService {
     return this.http.post<ConviteCuidador>(`${API_BASE_URL}/cuidadores/convites`, { email });
   }
 
+  criarCuidador(payload: {
+    nome: string;
+    email: string;
+    senha: string;
+    telefone?: string | null;
+    pacienteIds?: string[];
+  }): Observable<Usuario> {
+    return this.http.post<Usuario>(`${API_BASE_URL}/cuidadores`, payload);
+  }
+
   listarVinculosDoPaciente(pacienteId: string): Observable<CuidadorPaciente[]> {
     return this.http.get<CuidadorPaciente[]>(`${API_BASE_URL}/pacientes/${pacienteId}/cuidadores`);
   }

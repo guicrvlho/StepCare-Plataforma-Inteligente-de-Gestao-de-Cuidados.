@@ -1,34 +1,310 @@
-<section>
-  <div class="cabecalho">
-    <h2>Feed</h2>
-  </div>
+<div class="font-body-md text-on-surface flex flex-col gap-6">
+  <!-- Top Bar Metrics & Page Header -->
+  <section class="px-6 py-6 rounded-2xl bg-gradient-to-b from-bg-gradient-start to-bg-gradient-end">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-8">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-fixed text-primary">
+            <span class="material-symbols-outlined text-[20px]">dynamic_feed</span>
+          </span>
+          <span class="font-label-sm text-label-sm uppercase tracking-wider text-soft-slate">Central de Monitoramento Contínuo</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-ink tracking-tight">Feed de Ocorrências &amp; Atividades</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant mt-1">Registros clínicos em tempo real, validação de turnos e dispensação farmacológica.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" (click)="marcarTodasComoLidas()" [disabled]="naoLidas() === 0"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-lowest text-soft-slate hover:text-ink hover:bg-surface-container transition-all shadow-sm font-button text-button text-[14px] disabled:opacity-50 disabled:cursor-not-allowed">
+          <span class="material-symbols-outlined text-[19px]">done_all</span>
+          <span>Marcar todas como lidas</span>
+        </button>
+      </div>
+    </div>
 
-  @if (erro()) {
-    <p class="erro">{{ erro() }}</p>
-  }
-
-  @if (carregando()) {
-    <p>Carregando...</p>
-  } @else if (notificacoes().length === 0) {
-    <p>Nenhuma notificação ainda.</p>
-  } @else {
-    <ul class="lista-simples">
-      @for (notificacao of notificacoes(); track notificacao.id) {
-        <li class="card notificacao" [class.lida]="notificacao.lida">
+    <!-- Quick Stats Cards Banner -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="flex items-start justify-between">
           <div>
-            <strong>{{ notificacao.titulo }}</strong>
-            @if (notificacao.corpo) {
-              <p>{{ notificacao.corpo }}</p>
-            }
-            <span class="badge">{{ notificacao.tipo }}</span>
+            <p class="font-label-sm text-label-sm text-soft-slate uppercase tracking-wider">Total Hoje</p>
+            <h3 class="font-headline-lg text-headline-lg text-ink mt-1">{{ totalHoje() }}</h3>
+            <span class="inline-flex items-center text-soft-slate font-label-sm text-label-sm mt-1 gap-1">
+              <span class="material-symbols-outlined text-[14px]">event_available</span> Registros do dia
+            </span>
           </div>
-          @if (!notificacao.lida) {
-            <button type="button" class="secundario" (click)="marcarComoLida(notificacao.id)">
-              Marcar como lida
-            </button>
-          }
-        </li>
+          <div class="p-3 bg-primary-fixed rounded-xl text-primary">
+            <span class="material-symbols-outlined">event_note</span>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-label-sm text-label-sm text-soft-slate uppercase tracking-wider">Não Lidas</p>
+            <h3 class="font-headline-lg text-headline-lg text-primary mt-1">{{ naoLidas() }}</h3>
+            <span class="inline-flex items-center text-primary font-label-sm text-label-sm mt-1 gap-1">
+              @if (naoLidas() > 0) {
+                <span class="w-2 h-2 rounded-full bg-primary animate-ping inline-block"></span> Atenção requerida
+              } @else {
+                <span class="material-symbols-outlined text-[14px]">task_alt</span> Tudo em dia
+              }
+            </span>
+          </div>
+          <div class="p-3 bg-secondary-fixed rounded-xl text-primary">
+            <span class="material-symbols-outlined">notifications_active</span>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-label-sm text-label-sm text-soft-slate uppercase tracking-wider">Gravidade Alta</p>
+            <h3 class="font-headline-lg text-headline-lg mt-1" [class]="gravidadeAlta() > 0 ? 'text-status-error' : 'text-ink'">{{ gravidadeAlta() }}</h3>
+            <span class="inline-flex items-center font-label-sm text-label-sm mt-1 gap-1" [class]="gravidadeAlta() > 0 ? 'text-status-error' : 'text-soft-slate'">
+              <span class="material-symbols-outlined text-[14px]">warning</span> Ocorrências críticas
+            </span>
+          </div>
+          <div class="p-3 bg-error-container rounded-xl text-status-error">
+            <span class="material-symbols-outlined">emergency</span>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-label-sm text-label-sm text-soft-slate uppercase tracking-wider">Doses Atrasadas</p>
+            <h3 class="font-headline-lg text-headline-lg mt-1" [class]="dosesAtrasadas() > 0 ? 'text-status-warning' : 'text-ink'">{{ dosesAtrasadas() }}</h3>
+            <span class="inline-flex items-center font-label-sm text-label-sm mt-1 gap-1" [class]="dosesAtrasadas() > 0 ? 'text-status-warning' : 'text-soft-slate'">
+              <span class="material-symbols-outlined text-[14px]">schedule</span> Aprazamento
+            </span>
+          </div>
+          <div class="p-3 bg-amber-50 rounded-xl text-status-warning">
+            <span class="material-symbols-outlined">medication_liquid</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search Controls Header -->
+  <section class="px-6 py-4 bg-surface-container-lowest rounded-2xl shadow-sm">
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      <div class="relative flex-1 max-w-lg">
+        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+        <input type="text" [ngModel]="busca()" (ngModelChange)="busca.set($event)"
+          class="w-full bg-surface-container-low pl-11 pr-4 py-2.5 rounded-xl font-body-md text-body-md text-ink placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all"
+          placeholder="Buscar por tipo, medicamento ou descrição..." />
+      </div>
+      <div class="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+        <button type="button" (click)="filtro.set('all')"
+          class="px-4 py-2 rounded-xl text-label-md font-label-md transition-all"
+          [class]="filtro() === 'all' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-soft-slate hover:bg-surface-container hover:text-ink'">
+          Todos os Registros
+        </button>
+        <button type="button" (click)="filtro.set('ALTA')"
+          class="px-4 py-2 rounded-xl text-label-md font-label-md transition-all flex items-center gap-1.5"
+          [class]="filtro() === 'ALTA' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-soft-slate hover:bg-surface-container hover:text-ink'">
+          <span class="w-2 h-2 rounded-full bg-status-error"></span> Críticos / Alta
+        </button>
+        <button type="button" (click)="filtro.set('MEDIA')"
+          class="px-4 py-2 rounded-xl text-label-md font-label-md transition-all flex items-center gap-1.5"
+          [class]="filtro() === 'MEDIA' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-soft-slate hover:bg-surface-container hover:text-ink'">
+          <span class="w-2 h-2 rounded-full bg-status-warning"></span> Média Gravidade
+        </button>
+        <button type="button" (click)="filtro.set('MEDICACAO')"
+          class="px-4 py-2 rounded-xl text-label-md font-label-md transition-all flex items-center gap-1.5"
+          [class]="filtro() === 'MEDICACAO' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-soft-slate hover:bg-surface-container hover:text-ink'">
+          <span class="w-2 h-2 rounded-full bg-primary-container"></span> Medicações
+        </button>
+        <button type="button" (click)="filtro.set('TURNO')"
+          class="px-4 py-2 rounded-xl text-label-md font-label-md transition-all"
+          [class]="filtro() === 'TURNO' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-soft-slate hover:bg-surface-container hover:text-ink'">
+          Turnos &amp; Rotina
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Feed Body: 2 Columns -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+    <!-- Feed Column -->
+    <div class="xl:col-span-8 flex flex-col gap-6">
+      <div class="flex items-center justify-between pt-2">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-primary ring-4 ring-primary-fixed"></span>
+          <h2 class="font-headline-md text-headline-md text-ink">Hoje • {{ dataHoje() }}</h2>
+        </div>
+        <span class="font-label-sm text-label-sm text-soft-slate bg-surface-container-low px-3 py-1 rounded-full">Atualizado em tempo real</span>
+      </div>
+
+      @if (carregando()) {
+        <p class="font-body-md text-body-md text-soft-slate py-8">Carregando feed…</p>
+      } @else if (erro()) {
+        <p class="font-body-md text-body-md text-status-error py-8">{{ erro() }}</p>
+      } @else if (cardsFiltrados().length === 0) {
+        <div class="bg-surface-container-lowest p-10 rounded-2xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-outline">inbox</span>
+          <p class="font-body-md text-body-md text-soft-slate mt-2">Nenhum registro para este filtro.</p>
+        </div>
+      } @else {
+        @for (c of cardsFiltrados(); track c.id) {
+          <article class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm hover:shadow-md transition-all relative overflow-hidden group"
+            [class.opacity-60]="c.lida">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5" [class]="c.accentBar"></div>
+            <div class="flex flex-col sm:flex-row items-start justify-between gap-4">
+              <div class="flex items-start gap-4 flex-1">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm" [class]="c.iconeWrap">
+                  <span class="material-symbols-outlined text-[26px]">{{ c.icone }}</span>
+                </div>
+                <div class="space-y-1.5 flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm uppercase" [class]="c.badgeChip">
+                      @if (c.gravidade === 'ALTA') {
+                        <span class="w-1.5 h-1.5 rounded-full bg-status-error animate-ping"></span>
+                      }
+                      {{ c.badgeTexto }}
+                    </span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-soft-slate font-label-sm text-label-sm">
+                      {{ c.tipo }}
+                    </span>
+                    <span class="text-soft-slate text-label-sm font-label-sm flex items-center gap-1 ml-auto">
+                      <span class="material-symbols-outlined text-[14px]">schedule</span> {{ c.hora }}
+                    </span>
+                  </div>
+                  <h3 class="font-headline-md text-headline-md text-ink">{{ c.titulo }}</h3>
+                  @if (c.corpo) {
+                    <p class="font-body-md text-body-md text-on-surface-variant">{{ c.corpo }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-4 bg-surface-container-low/50 -mx-6 -mb-6 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              @if (c.gravidade === 'ROUTINE') {
+                <span class="text-label-sm text-label-sm text-status-success flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">verified</span> Validado eletronicamente
+                </span>
+              } @else {
+                <span class="text-label-sm text-label-sm text-soft-slate flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">calendar_today</span> {{ c.quando }}
+                </span>
+              }
+              @if (!c.lida) {
+                <button type="button" (click)="marcarComoLida(c.id)"
+                  class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary transition-all font-button text-button text-[13px] shadow-sm">
+                  <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span>Marcar como lida</span>
+                </button>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-surface-container text-soft-slate font-button text-button text-[13px]">
+                  <span class="material-symbols-outlined text-[16px]">done</span>
+                  <span>Lida</span>
+                </span>
+              }
+            </div>
+          </article>
+        }
       }
-    </ul>
-  }
-</section>
+    </div>
+
+    <!-- Lateral Side Panel -->
+    <aside class="xl:col-span-4 flex flex-col gap-6">
+      <!-- Alertas em Aberto -->
+      <div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="p-2 bg-error-container text-status-error rounded-xl">
+              <span class="material-symbols-outlined text-[20px]">notifications_paused</span>
+            </span>
+            <h3 class="font-headline-md text-headline-md text-ink text-[17px]">Alertas em Aberto</h3>
+          </div>
+          <span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-error-container text-status-error font-semibold">{{ alertasAbertos().length }} Pendentes</span>
+        </div>
+        <div class="space-y-3">
+          @for (a of alertasAbertos(); track a.id) {
+            <div class="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] mt-0.5 shrink-0" [class]="a.gravidade === 'ALTA' ? 'text-status-error' : 'text-status-warning'">
+                {{ a.gravidade === 'ALTA' ? 'emergency' : 'schedule' }}
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="font-label-md text-label-md text-ink font-semibold">{{ a.titulo }}</p>
+                @if (a.corpo) {
+                  <p class="font-body-md text-body-md text-soft-slate text-[13px] line-clamp-2">{{ a.corpo }}</p>
+                }
+              </div>
+              <button type="button" (click)="marcarComoLida(a.id)" class="text-primary hover:underline text-label-sm font-label-sm shrink-0">OK</button>
+            </div>
+          } @empty {
+            <div class="p-3.5 rounded-xl bg-surface-container-low flex items-center gap-3">
+              <span class="material-symbols-outlined text-status-success text-[20px] shrink-0">task_alt</span>
+              <p class="font-body-md text-body-md text-soft-slate text-[13px]">Nenhum alerta pendente no momento.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Central de Emergência -->
+      <div class="bg-gradient-to-br from-primary to-electric-blue text-on-primary p-6 rounded-2xl shadow-lg shadow-primary/20">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="material-symbols-outlined text-[28px]">medical_services</span>
+          <div>
+            <h3 class="font-headline-md text-headline-md text-on-primary text-[17px]">Central de Emergência</h3>
+            <p class="font-label-sm text-label-sm text-primary-fixed opacity-90">Contatos imediatos para suporte</p>
+          </div>
+        </div>
+        <p class="font-body-md text-body-md text-on-primary/90 mb-4 text-[13px]">
+          Em caso de queda de alto impacto, rebaixamento de nível de consciência ou crise convulsiva persistente:
+        </p>
+        <div class="space-y-2">
+          <a href="tel:192" class="flex items-center justify-between p-3 rounded-xl bg-on-primary/10 hover:bg-on-primary/20 backdrop-blur-sm transition-all text-on-primary">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px]">ambulance</span>
+              <span class="font-label-md text-label-md font-semibold">SAMU - Emergência Geral</span>
+            </div>
+            <span class="font-label-md text-label-md px-2 py-0.5 rounded bg-on-primary text-primary font-bold">192</span>
+          </a>
+          <a href="tel:193" class="flex items-center justify-between p-3 rounded-xl bg-on-primary/10 hover:bg-on-primary/20 backdrop-blur-sm transition-all text-on-primary">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px]">local_fire_department</span>
+              <span class="font-label-md text-label-md font-semibold">Bombeiros / Resgate</span>
+            </div>
+            <span class="font-label-md text-label-md px-2 py-0.5 rounded bg-on-primary text-primary font-bold">193</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Distribuição de Eventos -->
+      <div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm">
+        <h4 class="font-headline-md text-headline-md text-ink text-[16px] mb-1">Distribuição de Eventos Hoje</h4>
+        <p class="font-label-sm text-label-sm text-soft-slate mb-4">Classificação por natureza clínica</p>
+        <div class="flex items-center gap-6">
+          <div class="relative w-28 h-28 shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#E6E8EE" stroke-width="3.5"></circle>
+              <circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#1A40C2" [attr.stroke-dasharray]="distribuicao().medicacoes.dash" [attr.stroke-dashoffset]="distribuicao().medicacoes.offset" stroke-width="3.5"></circle>
+              <circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#E8A33C" [attr.stroke-dasharray]="distribuicao().moderadas.dash" [attr.stroke-dashoffset]="distribuicao().moderadas.offset" stroke-width="3.5"></circle>
+              <circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#E8546A" [attr.stroke-dasharray]="distribuicao().criticas.dash" [attr.stroke-dashoffset]="distribuicao().criticas.offset" stroke-width="3.5"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="font-headline-md text-headline-md text-ink text-[18px] leading-tight">{{ distribuicao().total }}</span>
+              <span class="font-label-sm text-label-sm text-soft-slate text-[10px]">Total</span>
+            </div>
+          </div>
+          <div class="flex-1 space-y-2 text-label-sm text-label-sm">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5 text-soft-slate"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Medicações</span>
+              <span class="font-semibold text-ink">{{ distribuicao().medicacoes.pct }}%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5 text-soft-slate"><span class="w-2.5 h-2.5 rounded-full bg-status-warning"></span> Moderadas</span>
+              <span class="font-semibold text-ink">{{ distribuicao().moderadas.pct }}%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5 text-soft-slate"><span class="w-2.5 h-2.5 rounded-full bg-status-error"></span> Críticas</span>
+              <span class="font-semibold text-ink">{{ distribuicao().criticas.pct }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

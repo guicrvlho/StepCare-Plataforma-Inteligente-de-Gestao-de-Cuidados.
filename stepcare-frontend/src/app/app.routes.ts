@@ -25,6 +25,16 @@ export const routes: Routes = [
           import('./features/pacientes/pacientes-lista.component').then((m) => m.PacientesListaComponent),
       },
       {
+        path: 'pacientes/novo',
+        loadComponent: () =>
+          import('./features/pacientes/paciente-form.component').then((m) => m.PacienteFormComponent),
+      },
+      {
+        path: 'pacientes/:id/editar',
+        loadComponent: () =>
+          import('./features/pacientes/paciente-form.component').then((m) => m.PacienteFormComponent),
+      },
+      {
         path: 'pacientes/:id',
         loadComponent: () =>
           import('./features/pacientes/paciente-detalhe.component').then((m) => m.PacienteDetalheComponent),
@@ -34,9 +44,23 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cuidadores/cuidadores.component').then((m) => m.CuidadoresComponent),
       },
       {
+        path: 'escalas',
+        loadComponent: () => import('./features/escalas/escalas.component').then((m) => m.EscalasComponent),
+      },
+      {
         path: 'medicamentos',
         loadComponent: () =>
           import('./features/medicamentos/medicamentos.component').then((m) => m.MedicamentosComponent),
+      },
+      {
+        path: 'medicamentos/novo',
+        loadComponent: () =>
+          import('./features/medicamentos/medicamento-form.component').then((m) => m.MedicamentoFormComponent),
+      },
+      {
+        path: 'medicamentos/:id/editar',
+        loadComponent: () =>
+          import('./features/medicamentos/medicamento-form.component').then((m) => m.MedicamentoFormComponent),
       },
       {
         path: 'feed',

@@ -62,6 +62,8 @@ public class OcorrenciaService {
         ocorrencia.setTipo(request.tipo());
         ocorrencia.setDescricao(request.descricao());
         ocorrencia.setGravidade(request.gravidade());
+        ocorrencia.setPosicaoX(request.posicaoX());
+        ocorrencia.setPosicaoY(request.posicaoY());
         ocorrencia.setRegistradoPor(usuarioRepository.getReferenceById(usuarioAtual.usuarioId()));
         if (foto != null && !foto.isEmpty()) {
             ocorrencia.setFotoUrl(fileStorageService.store(foto, SUBDIR));

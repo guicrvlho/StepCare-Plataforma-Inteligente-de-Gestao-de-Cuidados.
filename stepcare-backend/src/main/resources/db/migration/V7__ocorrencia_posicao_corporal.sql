@@ -1,0 +1,3 @@
+ALTER TABLE ocorrencia
+    ADD COLUMN posicao_x DOUBLE PRECISION,
+    ADD COLUMN posicao_y DOUBLE PRECISION;

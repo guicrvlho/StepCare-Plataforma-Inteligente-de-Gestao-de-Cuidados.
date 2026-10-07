@@ -4,8 +4,12 @@ import com.stepcare.common.exception.ResourceNotFoundException;
 import com.stepcare.common.security.AuthenticatedUser;
 import com.stepcare.common.security.AuthorizationUtils;
 import com.stepcare.core.convitecuidador.dto.AceitarConviteRequest;
+import com.stepcare.core.convitecuidador.dto.AutoCadastroCuidadorRequest;
 import com.stepcare.core.convitecuidador.dto.ConviteResponse;
 import com.stepcare.core.convitecuidador.dto.CriarConviteRequest;
+import com.stepcare.core.convitecuidador.dto.CriarCuidadorRequest;
+import com.stepcare.core.cuidadorpaciente.CuidadorPacienteService;
+import com.stepcare.core.cuidadorpaciente.dto.VincularCuidadorRequest;
 import com.stepcare.core.familia.FamiliaRepository;
 import com.stepcare.core.usuario.RolePrincipal;
 import com.stepcare.core.usuario.Usuario;
@@ -29,15 +33,49 @@ public class ConviteCuidadorService {
     private final FamiliaRepository familiaRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CuidadorPacienteService cuidadorPacienteService;
 
     public ConviteCuidadorService(ConviteCuidadorRepository conviteCuidadorRepository,
                                    FamiliaRepository familiaRepository,
                                    UsuarioRepository usuarioRepository,
-                                   PasswordEncoder passwordEncoder) {
+                                   PasswordEncoder passwordEncoder,
+                                   CuidadorPacienteService cuidadorPacienteService) {
         this.conviteCuidadorRepository = conviteCuidadorRepository;
         this.familiaRepository = familiaRepository;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.cuidadorPacienteService = cuidadorPacienteService;
+    }
+
+    /**
+     * Cadastro completo do cuidador feito pelo Responsável: cria a conta (com senha já definida) e,
+     * opcionalmente, já a vincula aos pacientes informados. Dispensa o fluxo de convite + auto-registro.
+     */
+    @Transactional
+    public UsuarioResponse criarCuidador(AuthenticatedUser usuarioAtual, CriarCuidadorRequest request) {
+        AuthorizationUtils.exigirRole(usuarioAtual, "Apenas o Responsável pode cadastrar cuidadores",
+                RolePrincipal.RESPONSAVEL, RolePrincipal.ADMIN_ORG);
+
+        if (usuarioRepository.findByEmail(request.email()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail");
+        }
+
+        Usuario cuidador = new Usuario();
+        cuidador.setFamilia(familiaRepository.getReferenceById(usuarioAtual.familiaId()));
+        cuidador.setNome(request.nome());
+        cuidador.setEmail(request.email());
+        cuidador.setTelefone(request.telefone());
+        cuidador.setRolePrincipal(RolePrincipal.CUIDADOR);
+        cuidador.setSenhaHash(passwordEncoder.encode(request.senha()));
+        cuidador = usuarioRepository.save(cuidador);
+
+        if (request.pacienteIds() != null) {
+            for (UUID pacienteId : request.pacienteIds()) {
+                cuidadorPacienteService.vincular(usuarioAtual, pacienteId, new VincularCuidadorRequest(cuidador.getId()));
+            }
+        }
+
+        return UsuarioResponse.from(cuidador);
     }
 
     @Transactional
@@ -88,6 +126,23 @@ public class ConviteCuidadorService {
         convite.setStatus(StatusConvite.ACEITO);
 
         return UsuarioResponse.from(cuidador);
+    }
+
+    /** Auto-cadastro do cuidador sem login prévio: cria a conta sem família (vínculo vem depois). */
+    @Transactional
+    public UsuarioResponse autoCadastrar(AutoCadastroCuidadorRequest request) {
+        if (usuarioRepository.findByEmail(request.email()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail");
+        }
+
+        Usuario cuidador = new Usuario();
+        cuidador.setNome(request.nome());
+        cuidador.setEmail(request.email());
+        cuidador.setTelefone(request.telefone());
+        cuidador.setRolePrincipal(RolePrincipal.CUIDADOR);
+        cuidador.setSenhaHash(passwordEncoder.encode(request.senha()));
+
+        return UsuarioResponse.from(usuarioRepository.save(cuidador));
     }
 
     public List<ConviteResponse> listar(AuthenticatedUser usuarioAtual) {
