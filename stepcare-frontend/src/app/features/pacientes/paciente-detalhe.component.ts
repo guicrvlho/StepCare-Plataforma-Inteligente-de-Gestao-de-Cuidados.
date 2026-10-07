@@ -16,7 +16,7 @@ import { Usuario } from '../../core/models/usuario.model';
 import { Turno } from '../../core/models/turno.model';
 import { DosePendente } from '../../core/models/dose.model';
 import { GravidadeOcorrencia, Ocorrencia, TipoOcorrencia } from '../../core/models/ocorrencia.model';
-import { calcularIdade, formatarDataHora, horaCurta } from '../../core/utils/data.util';
+import { calcularIdade, formatarDataCurta, formatarDataHora, horaCurta } from '../../core/utils/data.util';
 import { extrairTelefone } from '../../core/utils/telefone.util';
 import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
 import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
@@ -78,6 +78,11 @@ export class PacienteDetalheComponent implements OnInit {
   protected readonly idade = computed(() => {
     const paciente = this.paciente();
     return paciente ? calcularIdade(paciente.dataNascimento) : null;
+  });
+
+  protected readonly nascimentoFormatado = computed(() => {
+    const paciente = this.paciente();
+    return paciente ? formatarDataCurta(paciente.dataNascimento) : '';
   });
 
   protected readonly emAtendimento = computed(() => this.turnoAberto() !== null);

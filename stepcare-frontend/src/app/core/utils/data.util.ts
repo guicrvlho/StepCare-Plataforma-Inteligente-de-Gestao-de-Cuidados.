@@ -11,6 +11,12 @@ export function calcularIdade(dataNascimentoIso: string): number {
   return idade;
 }
 
+/** Data de calendário aaaa-mm-dd para dd/mm/aaaa, sem passar por Date (que voltaria um dia pelo fuso). */
+export function formatarDataCurta(dataIso: string): string {
+  const [ano, mes, dia] = dataIso.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
 export function horaCurta(iso: string): string {
   return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
