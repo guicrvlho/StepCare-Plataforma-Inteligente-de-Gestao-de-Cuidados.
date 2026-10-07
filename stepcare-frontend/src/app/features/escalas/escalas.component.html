@@ -90,7 +90,7 @@
     <div class="cal-mobile">
       @for (a of agenda(); track a.dia.chave) {
         <section class="m-day" [class.hoje]="a.dia.hoje">
-          <header class="m-day-head">
+          <div class="m-day-head">
             <div class="m-day-date">
               <span class="m-dow">{{ a.dia.rotulo }}</span>
               <span class="m-num">{{ a.dia.numero }}</span>
@@ -99,7 +99,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               Turno
             </button>
-          </header>
+          </div>
 
           @for (item of a.itens; track item.escala.id) {
             <div class="m-turno">
