@@ -1,18 +1,22 @@
-@use '../../shared/styles/ui' as *;
+:host {
+  display: block;
+}
 
-.notificacao {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+// O Tailwind roda com preflight desligado (para não afetar as telas em SCSS). Aqui zeramos só os
+// padrões do navegador que o design do Feed não tem. :where() mantém especificidade zero, então
+// qualquer classe utilitária do Tailwind continua vencendo.
+:where(h1, h2, h3, h4, p) {
+  margin: 0;
+}
 
-  &.lida {
-    opacity: 0.6;
-  }
+:where(button, input, select) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
 
-  p {
-    margin: 0.25rem 0;
-    font-size: 0.85rem;
-    color: var(--ink-muted);
-  }
+:where(a) {
+  text-decoration: none;
 }

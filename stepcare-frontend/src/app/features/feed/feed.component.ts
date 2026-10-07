@@ -38,6 +38,7 @@ interface FatiaDonut {
   standalone: true,
   imports: [FormsModule],
   templateUrl: './feed.component.html',
+  styleUrl: './feed.component.scss',
 })
 export class FeedComponent implements OnInit, OnDestroy {
   private readonly notificacaoService = inject(NotificacaoService);
