@@ -17,12 +17,14 @@
 }
 
 .slide {
+  position: relative;
   flex: 0 0 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  // 44px nas laterais deixa espaço para as setas (8px de margem + 26px de botão + folga)
+  padding: 16px 44px;
   color: #fff;
   gap: 12px;
 }
@@ -30,7 +32,7 @@
 .selo {
   position: absolute;
   top: 12px;
-  left: 20px;
+  left: 44px;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
