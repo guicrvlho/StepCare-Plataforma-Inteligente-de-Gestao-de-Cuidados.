@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  @if (erro()) {
+  @if (erro() && !mostrarForm()) {
     <p class="estado erro">{{ erro() }}</p>
   }
 
@@ -175,6 +175,10 @@
         <input type="number" formControlName="repetirSemanas" min="0" max="52" />
         <small>0 = só este turno. Ex.: 3 cria também nas 3 semanas seguintes, no mesmo dia e horário.</small>
       </label>
+
+      @if (erro()) {
+        <p class="estado erro" role="alert">{{ erro() }}</p>
+      }
 
       <div class="modal-actions">
         <button type="button" class="btn-ghost" (click)="fecharForm()">Cancelar</button>
