@@ -22,7 +22,7 @@
     </div>
 
     <!-- Quick Stats Cards Banner -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-4 gap-4">
       <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
         <div class="flex items-start justify-between">
           <div>
@@ -217,7 +217,7 @@
             </span>
             <h3 class="font-headline-md text-headline-md text-ink text-[17px]">Alertas em Aberto</h3>
           </div>
-          <span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-error-container text-status-error font-semibold">{{ alertasAbertos().length }} Pendentes</span>
+          <span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-error-container text-status-error font-semibold whitespace-nowrap">{{ alertasAbertos().length }} Pendentes</span>
         </div>
         <div class="space-y-3">
           @for (a of alertasAbertos(); track a.id) {
