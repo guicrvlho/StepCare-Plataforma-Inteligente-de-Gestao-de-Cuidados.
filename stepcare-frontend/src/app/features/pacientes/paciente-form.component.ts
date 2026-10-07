@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { PacienteService } from '../../core/services/paciente.service';
 import { Paciente } from '../../core/models/paciente.model';
-import { motivoFormularioInvalido } from '../../core/utils/form.util';
+import { hojeIso, motivoFormularioInvalido, naoFutura } from '../../core/utils/form.util';
 
 @Component({
   selector: 'app-paciente-form',
@@ -27,12 +27,13 @@ export class PacienteFormComponent implements OnInit {
   protected readonly erro = signal<string | null>(null);
   /** Erro do botão Salvar: exibido junto às ações para ficar visível ao lado de quem clicou. */
   protected readonly erroEnvio = signal<string | null>(null);
+  protected readonly hoje = hojeIso();
 
   protected readonly titulo = computed(() => (this.modo() === 'editar' ? 'Editar paciente' : 'Novo paciente'));
 
   readonly form = this.fb.nonNullable.group({
     nome: ['', Validators.required],
-    dataNascimento: ['', Validators.required],
+    dataNascimento: ['', [Validators.required, naoFutura]],
     moduloAtivo: ['IDOSO' as Paciente['moduloAtivo'], Validators.required],
     contatoEmergencia: [''],
     alergias: [''],

@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_BASE_URL } from '../../core/api-config';
-import { motivoFormularioInvalido } from '../../core/utils/form.util';
+import { hojeIso, motivoFormularioInvalido, naoFutura } from '../../core/utils/form.util';
 import { OnboardingResponse } from '../../core/models/familia.model';
 import { Usuario } from '../../core/models/usuario.model';
 
@@ -32,6 +32,7 @@ export class EntrarComponent {
   readonly erro = signal<string | null>(null);
   /** Ainda não há recuperação de senha no backend: o link explica o caminho em vez de não fazer nada. */
   readonly avisoSenha = signal(false);
+  readonly hoje = hojeIso();
 
   readonly formLogin = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -57,7 +58,7 @@ export class EntrarComponent {
     nome: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     telefone: [''],
-    dataNascimento: ['', Validators.required],
+    dataNascimento: ['', [Validators.required, naoFutura]],
     moduloAtivo: ['IDOSO' as 'IDOSO' | 'TEA' | 'AMBOS', Validators.required],
     senha: ['', [Validators.required, Validators.minLength(6)]],
   });

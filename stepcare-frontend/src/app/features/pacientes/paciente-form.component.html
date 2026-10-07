@@ -30,7 +30,7 @@
       </label>
       <label>
         Data de nascimento
-        <input type="date" formControlName="dataNascimento" />
+        <input type="date" formControlName="dataNascimento" [max]="hoje" />
       </label>
       <label>
         Módulo
