@@ -35,7 +35,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8ea0c8" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
           <input type="password" formControlName="senha" placeholder="Senha" autocomplete="current-password" />
         </label>
-        <a class="forgot" href="#" (click)="$event.preventDefault()">Esqueceu a senha?</a>
+        <a class="forgot" href="#" (click)="$event.preventDefault(); avisoSenha.set(!avisoSenha())">Esqueceu a senha?</a>
+        @if (avisoSenha()) {
+          <p class="aviso">A recuperação automática de senha ainda não está disponível. Fale com o suporte StepCare para redefinir o seu acesso.</p>
+        }
         <button class="submit" type="submit" [disabled]="carregando()">Entrar</button>
       </form>
 
@@ -176,8 +179,8 @@
     <div class="wave wave-2"></div>
     <div class="art-slot">
       <div class="art-mark">+</div>
-      <span>ilustração / foto — equipe stepcare</span>
-      <span class="small">substitua por &lt;img&gt;</span>
+      <strong class="art-titulo">Cuidado conectado para quem você ama</strong>
+      <span class="art-sub">Família, cuidadores e paciente acompanhando a mesma rotina: remédios, turnos e ocorrências em tempo real.</span>
     </div>
   </div>
 </div>

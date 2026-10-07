@@ -30,6 +30,8 @@ export class EntrarComponent {
   readonly perfil = signal<Perfil | null>(null);
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
+  /** Ainda não há recuperação de senha no backend: o link explica o caminho em vez de não fazer nada. */
+  readonly avisoSenha = signal(false);
 
   readonly formLogin = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -64,6 +66,7 @@ export class EntrarComponent {
     this.modo.set(modo);
     this.perfil.set(null);
     this.erro.set(null);
+    this.avisoSenha.set(false);
   }
 
   escolherPerfil(perfil: Perfil): void {
