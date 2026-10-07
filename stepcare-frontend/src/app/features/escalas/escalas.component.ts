@@ -196,9 +196,13 @@ export class EscalasComponent implements OnInit {
     const v = this.form.getRawValue();
     const inicio = new Date(`${v.data}T${v.horaInicio}:00`);
     const fim = new Date(`${v.data}T${v.horaFim}:00`);
-    if (fim <= inicio) {
-      this.erro.set('O horário de fim deve ser depois do início.');
+    if (fim.getTime() === inicio.getTime()) {
+      this.erro.set('O horário de início e o de fim não podem ser iguais.');
       return;
+    }
+    // Plantão noturno (ex.: 19:00–07:00): fim antes do início termina no dia seguinte.
+    if (fim < inicio) {
+      fim.setDate(fim.getDate() + 1);
     }
 
     this.salvando.set(true);
