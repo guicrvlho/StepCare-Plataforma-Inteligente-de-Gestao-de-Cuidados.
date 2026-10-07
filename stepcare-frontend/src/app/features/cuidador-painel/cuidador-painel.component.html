@@ -7,6 +7,7 @@
     <p>Carregando pacientes...</p>
   } @else if (pacientes().length === 0) {
     <p>Você ainda não está vinculado a nenhum paciente.</p>
+    <p>Peça ao responsável pela família para adicionar você em <strong>Cuidadores → Adicionar cuidador</strong> usando o seu e-mail de cadastro.</p>
   } @else {
     <div class="seletor-pacientes">
       @for (paciente of pacientes(); track paciente.id) {

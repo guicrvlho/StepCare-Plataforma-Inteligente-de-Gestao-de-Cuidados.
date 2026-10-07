@@ -50,24 +50,33 @@ public class ConviteCuidadorService {
     /**
      * Cadastro completo do cuidador feito pelo Responsável: cria a conta (com senha já definida) e,
      * opcionalmente, já a vincula aos pacientes informados. Dispensa o fluxo de convite + auto-registro.
+     * Se o e-mail já for de um cuidador que se cadastrou sozinho (sem família), ele entra nesta família
+     * mantendo nome e senha dele; a senha informada é ignorada nesse caso.
      */
     @Transactional
     public UsuarioResponse criarCuidador(AuthenticatedUser usuarioAtual, CriarCuidadorRequest request) {
         AuthorizationUtils.exigirRole(usuarioAtual, "Apenas o Responsável pode cadastrar cuidadores",
                 RolePrincipal.RESPONSAVEL, RolePrincipal.ADMIN_ORG);
 
-        if (usuarioRepository.findByEmail(request.email()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail");
+        Usuario cuidador = usuarioRepository.findByEmail(request.email()).orElse(null);
+        if (cuidador != null) {
+            if (cuidador.getRolePrincipal() != RolePrincipal.CUIDADOR) {
+                throw new IllegalArgumentException("Este e-mail já pertence a uma conta que não é de cuidador");
+            }
+            if (cuidador.getFamilia() != null && !cuidador.getFamilia().getId().equals(usuarioAtual.familiaId())) {
+                throw new IllegalArgumentException("Este cuidador já está vinculado a outra família");
+            }
+            cuidador.setFamilia(familiaRepository.getReferenceById(usuarioAtual.familiaId()));
+        } else {
+            cuidador = new Usuario();
+            cuidador.setFamilia(familiaRepository.getReferenceById(usuarioAtual.familiaId()));
+            cuidador.setNome(request.nome());
+            cuidador.setEmail(request.email());
+            cuidador.setTelefone(request.telefone());
+            cuidador.setRolePrincipal(RolePrincipal.CUIDADOR);
+            cuidador.setSenhaHash(passwordEncoder.encode(request.senha()));
+            cuidador = usuarioRepository.save(cuidador);
         }
-
-        Usuario cuidador = new Usuario();
-        cuidador.setFamilia(familiaRepository.getReferenceById(usuarioAtual.familiaId()));
-        cuidador.setNome(request.nome());
-        cuidador.setEmail(request.email());
-        cuidador.setTelefone(request.telefone());
-        cuidador.setRolePrincipal(RolePrincipal.CUIDADOR);
-        cuidador.setSenhaHash(passwordEncoder.encode(request.senha()));
-        cuidador = usuarioRepository.save(cuidador);
 
         if (request.pacienteIds() != null) {
             for (UUID pacienteId : request.pacienteIds()) {

@@ -248,8 +248,9 @@ export class CuidadoresComponent implements OnInit {
       this.formCuidador.reset({ nome: '', email: '', senha: '', telefone: '', pacienteIds: [] });
       this.mostrarFormCuidador.set(false);
       this.carregar();
-    } catch {
-      this.erro.set('Não foi possível cadastrar o cuidador (talvez já exista um usuário com este e-mail).');
+    } catch (e) {
+      const mensagem = (e as { error?: { message?: string } }).error?.message;
+      this.erro.set(mensagem ?? 'Não foi possível cadastrar o cuidador.');
     } finally {
       this.salvandoCuidador.set(false);
     }
