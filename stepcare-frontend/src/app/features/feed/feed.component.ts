@@ -89,7 +89,11 @@ export class FeedComponent implements OnInit, OnDestroy {
   /** Distribuição do donut: críticas (ALTA) + medicações + o restante como moderadas, somando o total. */
   readonly distribuicao = computed(() => {
     const cards = this.cards();
-    const total = cards.length || 1;
+    if (cards.length === 0) {
+      const vazia: FatiaDonut = { pct: 0, dash: '0 100', offset: 0 };
+      return { total: 0, medicacoes: vazia, moderadas: vazia, criticas: vazia };
+    }
+    const total = cards.length;
     const criticas = cards.filter((c) => c.gravidade === 'ALTA').length;
     const medicacoes = cards.filter((c) => c.categoria === 'MEDICACAO').length;
     const moderadas = Math.max(cards.length - criticas - medicacoes, 0);
