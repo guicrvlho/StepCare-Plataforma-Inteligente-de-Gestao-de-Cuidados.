@@ -20,11 +20,12 @@ import { calcularIdade, formatarDataCurta, formatarDataHora, horaCurta } from '.
 import { extrairTelefone } from '../../core/utils/telefone.util';
 import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
 import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+import { RotinaPacienteComponent } from '../../shared/rotina-paciente/rotina-paciente.component';
 
 @Component({
   selector: 'app-paciente-detalhe',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent],
   templateUrl: './paciente-detalhe.component.html',
   styleUrl: './paciente-detalhe.component.scss',
 })

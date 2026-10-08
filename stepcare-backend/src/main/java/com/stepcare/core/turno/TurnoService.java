@@ -3,6 +3,7 @@ package com.stepcare.core.turno;
 import com.stepcare.common.exception.ResourceNotFoundException;
 import com.stepcare.common.security.AuthenticatedUser;
 import com.stepcare.common.security.AuthorizationUtils;
+import com.stepcare.core.checklist.ChecklistService;
 import com.stepcare.core.notificacao.NotificacaoService;
 import com.stepcare.core.notificacao.TipoNotificacao;
 import com.stepcare.core.paciente.Paciente;
@@ -27,15 +28,18 @@ public class TurnoService {
     private final UsuarioRepository usuarioRepository;
     private final PacienteAccessService pacienteAccessService;
     private final NotificacaoService notificacaoService;
+    private final ChecklistService checklistService;
 
     public TurnoService(TurnoRepository turnoRepository,
                          UsuarioRepository usuarioRepository,
                          PacienteAccessService pacienteAccessService,
-                         NotificacaoService notificacaoService) {
+                         NotificacaoService notificacaoService,
+                         ChecklistService checklistService) {
         this.turnoRepository = turnoRepository;
         this.usuarioRepository = usuarioRepository;
         this.pacienteAccessService = pacienteAccessService;
         this.notificacaoService = notificacaoService;
+        this.checklistService = checklistService;
     }
 
     @Transactional
@@ -79,6 +83,10 @@ public class TurnoService {
 
         StringBuilder corpo = new StringBuilder(turno.getPaciente().getNome() + ": turno encerrado por "
                 + turno.getCuidador().getNome() + ".");
+        String rotina = checklistService.resumoDoTurno(turno);
+        if (rotina != null) {
+            corpo.append(' ').append(rotina);
+        }
         if (turno.getPassagemPendencias() != null) {
             corpo.append(" Pendências: ").append(turno.getPassagemPendencias());
         }

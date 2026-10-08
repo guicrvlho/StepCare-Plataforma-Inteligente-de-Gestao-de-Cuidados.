@@ -91,6 +91,26 @@
         </form>
       </div>
 
+      @if (rotina().length > 0) {
+        <div class="cabecalho">
+          <h2>Rotina do turno</h2>
+          <span class="badge" [class.ok]="rotinaFeitos() === rotina().length">{{ rotinaFeitos() }}/{{ rotina().length }}</span>
+        </div>
+        <ul class="lista-simples rotina">
+          @for (item of rotina(); track item.itemId) {
+            <li class="card rotina-item" [class.feito]="item.feito">
+              <label>
+                <input type="checkbox" [checked]="item.feito" (change)="marcarRotina(item)" />
+                <span>{{ item.descricao }}</span>
+              </label>
+              @if (item.feitoEm) {
+                <small>{{ item.feitoEm | date: 'HH:mm' }}</small>
+              }
+            </li>
+          }
+        </ul>
+      }
+
       <div class="cabecalho">
         <h2>Doses de hoje</h2>
       </div>

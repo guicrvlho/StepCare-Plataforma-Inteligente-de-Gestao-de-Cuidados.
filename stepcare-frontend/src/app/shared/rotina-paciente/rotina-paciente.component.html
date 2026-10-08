@@ -1,0 +1,37 @@
+<section class="card-rotina">
+  <div class="cab">
+    <h2>Rotina do turno</h2>
+    <span class="sub">O cuidador marca cada item durante o plantão</span>
+  </div>
+
+  @if (itens().length === 0) {
+    <p class="vazio">Nenhum item definido ainda.</p>
+    @if (podeEditar()) {
+      <button type="button" class="sugerida" (click)="usarSugerida()" [disabled]="salvando()">
+        {{ salvando() ? 'Criando…' : 'Usar rotina sugerida' }}
+      </button>
+    }
+  } @else {
+    <ul>
+      @for (item of itens(); track item.id) {
+        <li>
+          <span>{{ item.descricao }}</span>
+          @if (podeEditar()) {
+            <button type="button" class="remover" (click)="remover(item)" [attr.aria-label]="'Remover ' + item.descricao">×</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (podeEditar()) {
+    <form class="novo" (ngSubmit)="adicionar()">
+      <input type="text" name="novoItem" [ngModel]="novoItem()" (ngModelChange)="novoItem.set($event)" placeholder="Novo item (ex.: Curativo no pé)" maxlength="120" />
+      <button type="submit" [disabled]="!novoItem().trim()">Adicionar</button>
+    </form>
+  }
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+</section>

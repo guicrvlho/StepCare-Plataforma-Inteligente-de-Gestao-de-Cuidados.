@@ -7,6 +7,8 @@ import { PacienteService } from '../../core/services/paciente.service';
 import { TurnoService } from '../../core/services/turno.service';
 import { DoseService } from '../../core/services/dose.service';
 import { OcorrenciaService } from '../../core/services/ocorrencia.service';
+import { ChecklistService } from '../../core/services/checklist.service';
+import { ChecklistItemDoTurno } from '../../core/models/checklist.model';
 import { Paciente } from '../../core/models/paciente.model';
 import { Turno } from '../../core/models/turno.model';
 import { DosePendente, StatusDose } from '../../core/models/dose.model';
@@ -49,6 +51,23 @@ export class CuidadorPainelComponent implements OnInit {
   });
   /** Passagem do turno anterior, mostrada antes de abrir o próximo. */
   readonly ultimaPassagem = signal<Turno | null>(null);
+
+  /** Rotina do turno definida pelo Responsável; o cuidador marca o que fez. */
+  private readonly checklistService = inject(ChecklistService);
+  readonly rotina = signal<ChecklistItemDoTurno[]>([]);
+  readonly rotinaFeitos = computed(() => this.rotina().filter((i) => i.feito).length);
+
+  async marcarRotina(item: ChecklistItemDoTurno): Promise<void> {
+    const turno = this.turnoAberto();
+    if (!turno) {
+      return;
+    }
+    try {
+      this.rotina.set(await firstValueFrom(this.checklistService.marcar(turno.id, item.itemId, !item.feito)));
+    } catch {
+      this.erro.set('Não foi possível atualizar a rotina.');
+    }
+  }
 
   readonly formDose = this.fb.nonNullable.group({
     status: ['OK' as StatusDose, Validators.required],
@@ -100,10 +119,12 @@ export class CuidadorPainelComponent implements OnInit {
       firstValueFrom(this.doseService.listarPendentesHoje(pacienteId)),
       firstValueFrom(this.turnoService.ultimaPassagem(pacienteId)).catch(() => null),
     ])
-      .then(([turnos, pendentes, passagem]) => {
-        this.turnoAberto.set(turnos[0] ?? null);
+      .then(async ([turnos, pendentes, passagem]) => {
+        const turno = turnos[0] ?? null;
+        this.turnoAberto.set(turno);
         this.dosesPendentes.set(pendentes);
         this.ultimaPassagem.set(passagem);
+        this.rotina.set(turno ? await firstValueFrom(this.checklistService.doTurno(turno.id)).catch(() => []) : []);
       })
       .catch(() => this.erro.set('Não foi possível carregar o turno/doses deste paciente.'))
       .finally(() => this.carregandoTurno.set(false));
