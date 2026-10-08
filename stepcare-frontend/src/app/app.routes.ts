@@ -40,6 +40,10 @@ export const routes: Routes = [
           import('./features/pacientes/paciente-detalhe.component').then((m) => m.PacienteDetalheComponent),
       },
       {
+        path: 'pacientes/:id/relatorio',
+        loadComponent: () => import('./features/relatorio/relatorio.component').then((m) => m.RelatorioComponent),
+      },
+      {
         path: 'cuidadores',
         loadComponent: () => import('./features/cuidadores/cuidadores.component').then((m) => m.CuidadoresComponent),
       },

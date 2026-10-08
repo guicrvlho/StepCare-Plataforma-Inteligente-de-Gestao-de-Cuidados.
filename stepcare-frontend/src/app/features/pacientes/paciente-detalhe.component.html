@@ -50,6 +50,7 @@
         <button class="solid" type="button" (click)="mostrarFormOcorrencia.set(!mostrarFormOcorrencia())">
           {{ mostrarFormOcorrencia() ? 'Cancelar' : 'Registrar ocorrência' }}
         </button>
+        <a class="ghost" [routerLink]="['/responsavel/pacientes', p.id, 'relatorio']">Relatório (PDF)</a>
         <a class="ghost" [routerLink]="['/responsavel/pacientes', p.id, 'editar']">Editar ficha</a>
         <button class="ghost danger" type="button" (click)="confirmandoExclusaoPaciente.set(true)">Excluir paciente</button>
         @if (telefoneEmergencia(); as tel) {
@@ -149,6 +150,8 @@
       </div>
 
       <div class="col lateral">
+        <app-resumo-dia [pacienteId]="p.id" />
+
         <section class="card accent">
           <div class="card-head">
             <h2>Turno atual</h2>

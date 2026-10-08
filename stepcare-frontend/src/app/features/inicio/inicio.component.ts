@@ -18,6 +18,8 @@ import { AdBannerComponent } from '../../shared/ad-banner/ad-banner.component';
 import { calcularIdade, formatarDataHora } from '../../core/utils/data.util';
 import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
 
+import { ResumoDiaComponent } from '../../shared/resumo-dia/resumo-dia.component';
+
 const DIA_SEMANA_LABEL = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 function mesmoDia(a: Date, b: Date): boolean {
@@ -27,7 +29,7 @@ function mesmoDia(a: Date, b: Date): boolean {
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [RouterLink, SidebarComponent, BodyMapComponent, AdBannerComponent],
+  imports: [RouterLink, SidebarComponent, BodyMapComponent, AdBannerComponent, ResumoDiaComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
 })

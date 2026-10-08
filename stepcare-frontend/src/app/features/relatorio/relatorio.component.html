@@ -1,0 +1,114 @@
+<div class="relatorio">
+  <div class="barra no-print">
+    <a [routerLink]="['/responsavel/pacientes', pacienteId]">← Voltar ao paciente</a>
+    <div class="periodo">
+      @for (d of [7, 15, 30]; track d) {
+        <button type="button" [class.on]="dias() === d" (click)="mudarPeriodo(d)">{{ d }} dias</button>
+      }
+    </div>
+    <button type="button" class="pdf" (click)="imprimir()">Baixar PDF / Imprimir</button>
+  </div>
+
+  @if (erro()) {
+    <p class="erro">{{ erro() }}</p>
+  }
+
+  @if (relatorio(); as r) {
+    <header>
+      <div>
+        <h1>Relatório de cuidado</h1>
+        <p class="pac">{{ r.pacienteNome }}</p>
+        <p>Período: {{ r.de | date: 'dd/MM/yyyy' }} a {{ r.ate | date: 'dd/MM/yyyy' }}</p>
+      </div>
+      <div class="meta">
+        <span>stepcare</span>
+        <span>Gerado em {{ geradoEm | date: 'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </header>
+
+    <section class="info">
+      <p><strong>Alergias:</strong> {{ r.alergias || 'Nenhuma informada' }}</p>
+      <p><strong>Médico responsável:</strong> {{ r.medicoResponsavel || 'Não informado' }}</p>
+    </section>
+
+    <section>
+      <h2>Adesão aos medicamentos</h2>
+      @if (r.adesao.length === 0) {
+        <p class="vazio">Nenhum medicamento ativo.</p>
+      } @else {
+        <table>
+          <thead><tr><th>Medicamento</th><th>Previstas</th><th>No horário</th><th>Com atraso</th><th>Não dadas</th><th>Adesão</th></tr></thead>
+          <tbody>
+            @for (a of r.adesao; track a.medicamento) {
+              <tr>
+                <td>{{ a.medicamento }}</td><td>{{ a.esperadas }}</td><td>{{ a.tomadas }}</td><td>{{ a.atrasadas }}</td><td>{{ a.puladas }}</td>
+                <td [class.baixa]="(adesaoPct(a) ?? 100) < 80">{{ adesaoPct(a) === null ? '—' : adesaoPct(a) + '%' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="nota">Adesão = doses dadas (no horário ou com atraso) ÷ doses previstas no período.</p>
+      }
+    </section>
+
+    <section>
+      <h2>Sinais vitais</h2>
+      @if (r.sinais.length === 0) {
+        <p class="vazio">Nenhuma medição no período.</p>
+      } @else {
+        <table>
+          <thead><tr><th>Data</th><th>Sinal</th><th>Valor</th><th></th></tr></thead>
+          <tbody>
+            @for (s of r.sinais; track $index) {
+              <tr [class.alerta]="s.foraDaFaixa">
+                <td>{{ s.quando | date: 'dd/MM HH:mm' }}</td><td>{{ s.tipo }}</td><td>{{ s.valor }}</td><td>{{ s.foraDaFaixa ? 'fora da faixa' : '' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section>
+      <h2>Ocorrências</h2>
+      @if (r.ocorrencias.length === 0) {
+        <p class="vazio">Nenhuma ocorrência no período.</p>
+      } @else {
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Gravidade</th><th>Descrição</th><th>Registrado por</th></tr></thead>
+          <tbody>
+            @for (o of r.ocorrencias; track $index) {
+              <tr [class.alerta]="o.gravidade === 'ALTA'">
+                <td>{{ o.quando | date: 'dd/MM HH:mm' }}</td><td>{{ o.tipo }}</td><td>{{ o.gravidade }}</td><td>{{ o.descricao || '—' }}</td><td>{{ o.registradoPor }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section>
+      <h2>Turnos de cuidado</h2>
+      @if (r.turnos.length === 0) {
+        <p class="vazio">Nenhum turno no período.</p>
+      } @else {
+        <table>
+          <thead><tr><th>Cuidador</th><th>Início</th><th>Fim</th><th>Horas</th><th>Pendências deixadas</th></tr></thead>
+          <tbody>
+            @for (t of r.turnos; track $index) {
+              <tr>
+                <td>{{ t.cuidador }}</td><td>{{ t.inicio | date: 'dd/MM HH:mm' }}</td><td>{{ t.fim ? (t.fim | date: 'dd/MM HH:mm') : 'em andamento' }}</td>
+                <td>{{ t.horas | number: '1.0-1' }}</td><td>{{ t.pendencias || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="nota">Total no período: {{ totalHoras() | number: '1.0-1' }} h de cuidado registradas.</p>
+      }
+    </section>
+
+    <p class="rodape">Relatório gerado pelo StepCare a partir dos registros da família e dos cuidadores. Não substitui avaliação médica.</p>
+  } @else if (!erro()) {
+    <p class="vazio">Gerando relatório…</p>
+  }
+</div>

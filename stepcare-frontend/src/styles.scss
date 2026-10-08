@@ -70,3 +70,24 @@ svg.icon {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+// Impressão / PDF (ex.: relatório do paciente): só o conteúdo, sem navegação do app.
+@media print {
+  body {
+    background: #fff;
+  }
+
+  app-sidebar,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+  }
+
+  .shell-main {
+    padding: 0 !important;
+    background: #fff !important;
+  }
+}

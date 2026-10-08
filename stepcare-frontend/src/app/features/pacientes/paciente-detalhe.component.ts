@@ -24,11 +24,12 @@ import { RotinaPacienteComponent } from '../../shared/rotina-paciente/rotina-pac
 import { SinaisVitaisComponent } from '../../shared/sinais-vitais/sinais-vitais.component';
 import { AppPacienteConfigComponent } from '../../shared/app-paciente-config/app-paciente-config.component';
 import { ConsentimentoComponent } from '../../shared/consentimento/consentimento.component';
+import { ResumoDiaComponent } from '../../shared/resumo-dia/resumo-dia.component';
 
 @Component({
   selector: 'app-paciente-detalhe',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent, SinaisVitaisComponent, AppPacienteConfigComponent, ConsentimentoComponent],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent, SinaisVitaisComponent, AppPacienteConfigComponent, ConsentimentoComponent, ResumoDiaComponent],
   templateUrl: './paciente-detalhe.component.html',
   styleUrl: './paciente-detalhe.component.scss',
 })
