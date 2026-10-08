@@ -6,5 +6,6 @@ public enum TipoOcorrencia {
     FEBRE,
     HUMOR,
     QUEDA,
-    OUTRO
+    OUTRO,
+    SOS
 }

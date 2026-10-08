@@ -38,6 +38,15 @@ export class AuthService {
     return this.entrarComoUsuario(usuario.id);
   }
 
+  /** Atualiza o telefone do usuário logado (destino dos alertas pelo WhatsApp). */
+  async atualizarTelefone(telefone: string): Promise<Usuario> {
+    const usuario = await firstValueFrom(
+      this.http.put<Usuario>(`${API_BASE_URL}/usuarios/me/telefone`, { telefone }),
+    );
+    this.usuarioAtualSignal.set(usuario);
+    return usuario;
+  }
+
   async restaurarSessao(): Promise<Usuario | null> {
     if (this.usuarioAtualSignal()) {
       return this.usuarioAtualSignal();

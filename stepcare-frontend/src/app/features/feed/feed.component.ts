@@ -2,7 +2,8 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { NotificacaoService } from '../../core/services/notificacao.service';
-import { Notificacao, TipoNotificacao } from '../../core/models/notificacao.model';
+import { EnvioWhatsapp, Notificacao, TipoNotificacao } from '../../core/models/notificacao.model';
+import { AuthService } from '../../core/auth/auth.service';
 
 const INTERVALO_POLLING_MS = 10000;
 
@@ -25,6 +26,7 @@ interface FeedCard {
   iconeWrap: string;
   badgeChip: string;
   badgeTexto: string;
+  whatsapp: string | null;
 }
 
 interface FatiaDonut {
@@ -50,6 +52,28 @@ export class FeedComponent implements OnInit, OnDestroy {
 
   readonly filtro = signal<Filtro>('all');
   readonly busca = signal('');
+
+  /** Canal WhatsApp: telefone do responsável e últimas mensagens enviadas (simuladas até haver API da Meta). */
+  private readonly authService = inject(AuthService);
+  readonly envios = signal<EnvioWhatsapp[]>([]);
+  readonly telefone = computed(() => this.authService.usuarioAtual()?.telefone ?? null);
+  readonly telefoneEdicao = signal('');
+  readonly erroTelefone = signal<string | null>(null);
+
+  async salvarTelefone(): Promise<void> {
+    this.erroTelefone.set(null);
+    try {
+      await this.authService.atualizarTelefone(this.telefoneEdicao());
+      this.telefoneEdicao.set('');
+    } catch (e) {
+      const mensagem = (e as { error?: { message?: string } }).error?.message;
+      this.erroTelefone.set(mensagem ?? 'Não foi possível salvar o telefone.');
+    }
+  }
+
+  protected horaCurta(iso: string): string {
+    return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
 
   readonly cards = computed<FeedCard[]>(() =>
     this.notificacoes().map((n) => this.montarCard(n)),
@@ -124,6 +148,7 @@ export class FeedComponent implements OnInit, OnDestroy {
   }
 
   private carregar(): void {
+    this.notificacaoService.listarEnvios().subscribe({ next: (envios) => this.envios.set(envios), error: () => {} });
     this.notificacaoService.listar().subscribe({
       next: (notificacoes) => {
         this.notificacoes.set(notificacoes);
@@ -223,6 +248,50 @@ export class FeedComponent implements OnInit, OnDestroy {
         badgeChip = 'bg-secondary-fixed text-on-secondary-fixed-variant';
         badgeTexto = 'Turno fechado';
         break;
+      case 'TURNO_NAO_INICIADO':
+        categoria = 'TURNO';
+        gravidade = 'ALTA';
+        icone = 'person_alert';
+        accentBar = 'bg-status-error';
+        iconeWrap = 'bg-error-container text-status-error';
+        badgeChip = 'bg-error-container text-status-error';
+        badgeTexto = 'Plantão não iniciado';
+        break;
+      case 'SOS':
+      case 'SAIDA_AREA_SEGURA':
+      case 'CHECKIN_PERDIDO':
+        categoria = 'OCORRENCIA';
+        gravidade = 'ALTA';
+        icone = n.tipo === 'SOS' ? 'sos' : n.tipo === 'SAIDA_AREA_SEGURA' ? 'wrong_location' : 'person_search';
+        accentBar = 'bg-status-error';
+        iconeWrap = 'bg-error-container text-status-error';
+        badgeChip = 'bg-error-container text-status-error';
+        badgeTexto = n.tipo === 'SOS' ? 'SOS' : n.tipo === 'SAIDA_AREA_SEGURA' ? 'Saiu da área segura' : 'Check-in sem resposta';
+        break;
+      case 'SINAL_VITAL_ALERTA':
+        categoria = 'OCORRENCIA';
+        gravidade = 'MEDIA';
+        icone = 'monitor_heart';
+        badgeTexto = 'Sinal vital fora da faixa';
+        break;
+      case 'RESUMO_DIA':
+        categoria = 'TURNO';
+        gravidade = 'ROUTINE';
+        icone = 'summarize';
+        accentBar = 'bg-primary';
+        iconeWrap = 'bg-primary-fixed text-primary';
+        badgeChip = 'bg-secondary-fixed text-on-secondary-fixed-variant';
+        badgeTexto = 'Resumo do dia';
+        break;
+      case 'REPOSICAO_SOLICITADA':
+        categoria = 'MEDICACAO';
+        gravidade = 'ROUTINE';
+        icone = 'local_pharmacy';
+        accentBar = 'bg-primary';
+        iconeWrap = 'bg-primary-fixed text-primary';
+        badgeChip = 'bg-secondary-fixed text-on-secondary-fixed-variant';
+        badgeTexto = 'Reposição solicitada';
+        break;
     }
 
     return {
@@ -240,6 +309,7 @@ export class FeedComponent implements OnInit, OnDestroy {
       iconeWrap,
       badgeChip,
       badgeTexto,
+      whatsapp: n.whatsapp,
     };
   }
 }

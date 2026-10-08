@@ -11,6 +11,7 @@ import com.stepcare.core.paciente.Paciente;
 import com.stepcare.core.paciente.PacienteAccessService;
 import com.stepcare.core.turno.Turno;
 import com.stepcare.core.turno.TurnoRepository;
+import com.stepcare.core.usuario.RolePrincipal;
 import com.stepcare.core.usuario.UsuarioRepository;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -49,11 +50,15 @@ public class OcorrenciaService {
     @Transactional
     public OcorrenciaResponse registrar(AuthenticatedUser usuarioAtual, CriarOcorrenciaRequest request, MultipartFile foto) {
         Paciente paciente = pacienteAccessService.carregarComAcesso(usuarioAtual, request.pacienteId());
-        Turno turno = turnoRepository.findById(request.turnoId())
-                .orElseThrow(() -> new ResourceNotFoundException("Turno não encontrado"));
-
-        if (!turno.getPaciente().getId().equals(paciente.getId())) {
-            throw new IllegalArgumentException("Turno informado não pertence a este paciente");
+        Turno turno = null;
+        if (request.turnoId() != null) {
+            turno = turnoRepository.findById(request.turnoId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Turno não encontrado"));
+            if (!turno.getPaciente().getId().equals(paciente.getId())) {
+                throw new IllegalArgumentException("Turno informado não pertence a este paciente");
+            }
+        } else if (usuarioAtual.role() == RolePrincipal.CUIDADOR) {
+            throw new IllegalArgumentException("O Cuidador registra ocorrências dentro de um turno aberto");
         }
 
         Ocorrencia ocorrencia = new Ocorrencia();

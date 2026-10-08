@@ -167,6 +167,13 @@
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-soft-slate font-label-sm text-label-sm">
                       {{ c.tipo }}
                     </span>
+                    @if (c.whatsapp) {
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-status-success font-label-sm text-label-sm"
+                        [title]="c.whatsapp === 'SIMULADO' ? 'Envio simulado: falta conectar a API do WhatsApp Business' : 'Enviado pelo WhatsApp'">
+                        <span class="material-symbols-outlined text-[14px]">chat</span>
+                        WhatsApp{{ c.whatsapp === 'SIMULADO' ? ' (simulado)' : '' }}
+                      </span>
+                    }
                     <span class="text-soft-slate text-label-sm font-label-sm flex items-center gap-1 ml-auto">
                       <span class="material-symbols-outlined text-[14px]">schedule</span> {{ c.hora }}
                     </span>
@@ -208,6 +215,45 @@
 
     <!-- Lateral Side Panel -->
     <aside class="xl:col-span-4 flex flex-col gap-6">
+      <!-- Alertas no WhatsApp -->
+      <div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm">
+        <div class="flex items-center justify-between mb-4 gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="p-2 bg-emerald-50 text-status-success rounded-xl">
+              <span class="material-symbols-outlined text-[20px]">chat</span>
+            </span>
+            <h3 class="font-headline-md text-headline-md text-ink text-[17px]">Alertas no WhatsApp</h3>
+          </div>
+          <span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-amber-100 text-status-warning font-semibold whitespace-nowrap">Simulado</span>
+        </div>
+        @if (telefone()) {
+          <p class="font-body-md text-body-md text-soft-slate text-[13px] mb-3">
+            Enviando para <strong class="text-ink">{{ telefone() }}</strong>. As mensagens abaixo são o que seria enviado; o disparo real começa ao conectar a API do WhatsApp Business.
+          </p>
+        } @else {
+          <p class="font-body-md text-body-md text-soft-slate text-[13px] mb-3">Cadastre seu celular para receber os alertas da família pelo WhatsApp.</p>
+        }
+        <div class="flex items-center gap-2 mb-3">
+          <input type="tel" [ngModel]="telefoneEdicao()" (ngModelChange)="telefoneEdicao.set($event)"
+            class="flex-1 min-w-0 bg-surface-container-low px-3 py-2 rounded-xl font-body-md text-body-md text-ink placeholder:text-outline focus:outline-none"
+            [placeholder]="telefone() ? 'Trocar número' : 'DDD + número'" />
+          <button type="button" (click)="salvarTelefone()" [disabled]="!telefoneEdicao().trim()"
+            class="px-3 py-2 rounded-xl bg-primary text-on-primary font-button text-button text-[13px] disabled:opacity-50">Salvar</button>
+        </div>
+        @if (erroTelefone()) {
+          <p class="font-body-md text-status-error text-[13px] mb-3">{{ erroTelefone() }}</p>
+        }
+        <div class="space-y-2 max-h-64 overflow-y-auto">
+          @for (e of envios(); track e.id) {
+            <div class="p-3 rounded-xl bg-emerald-50/60 text-[13px] text-ink whitespace-pre-line">
+              <span class="block text-soft-slate text-[11px] mb-1">{{ horaCurta(e.criadoEm) }} · +{{ e.destino }}</span>{{ e.mensagem }}
+            </div>
+          } @empty {
+            <p class="font-body-md text-soft-slate text-[13px]">Nenhuma mensagem ainda.</p>
+          }
+        </div>
+      </div>
+
       <!-- Alertas em Aberto -->
       <div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm">
         <div class="flex items-center justify-between mb-4">

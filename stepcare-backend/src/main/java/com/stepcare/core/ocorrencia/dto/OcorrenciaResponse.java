@@ -27,7 +27,7 @@ public record OcorrenciaResponse(
         return new OcorrenciaResponse(
                 ocorrencia.getId(),
                 ocorrencia.getPaciente().getId(),
-                ocorrencia.getTurno().getId(),
+                ocorrencia.getTurno() != null ? ocorrencia.getTurno().getId() : null,
                 ocorrencia.getTipo(),
                 ocorrencia.getDescricao(),
                 ocorrencia.getGravidade(),

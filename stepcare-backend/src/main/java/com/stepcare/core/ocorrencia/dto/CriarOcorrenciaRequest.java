@@ -8,7 +8,8 @@ import java.util.UUID;
 
 public record CriarOcorrenciaRequest(
         @NotNull UUID pacienteId,
-        @NotNull UUID turnoId,
+        /** Opcional: o Cuidador registra dentro do turno; Responsável e autocuidado registram sem turno. */
+        UUID turnoId,
         @NotNull TipoOcorrencia tipo,
         String descricao,
         @NotNull GravidadeOcorrencia gravidade,

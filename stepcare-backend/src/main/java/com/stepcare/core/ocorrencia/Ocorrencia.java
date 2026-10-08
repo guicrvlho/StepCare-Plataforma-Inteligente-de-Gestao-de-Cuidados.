@@ -36,8 +36,9 @@ public class Ocorrencia extends Auditable {
     @JoinColumn(name = "paciente_id", nullable = false)
     private Paciente paciente;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "turno_id", nullable = false)
+    /** Nulo quando registrada fora de um turno (SOS do paciente, Responsável ou autocuidado). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "turno_id")
     private Turno turno;
 
     @Enumerated(EnumType.STRING)
