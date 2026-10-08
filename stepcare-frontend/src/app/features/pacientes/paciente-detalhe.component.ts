@@ -21,11 +21,12 @@ import { extrairTelefone } from '../../core/utils/telefone.util';
 import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrencia.util';
 import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 import { RotinaPacienteComponent } from '../../shared/rotina-paciente/rotina-paciente.component';
+import { SinaisVitaisComponent } from '../../shared/sinais-vitais/sinais-vitais.component';
 
 @Component({
   selector: 'app-paciente-detalhe',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent, SinaisVitaisComponent],
   templateUrl: './paciente-detalhe.component.html',
   styleUrl: './paciente-detalhe.component.scss',
 })

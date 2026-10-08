@@ -9,6 +9,7 @@ import { DoseService } from '../../core/services/dose.service';
 import { OcorrenciaService } from '../../core/services/ocorrencia.service';
 import { ChecklistService } from '../../core/services/checklist.service';
 import { ChecklistItemDoTurno } from '../../core/models/checklist.model';
+import { SinaisVitaisComponent } from '../../shared/sinais-vitais/sinais-vitais.component';
 import { Paciente } from '../../core/models/paciente.model';
 import { Turno } from '../../core/models/turno.model';
 import { DosePendente, StatusDose } from '../../core/models/dose.model';
@@ -17,7 +18,7 @@ import { GravidadeOcorrencia, TipoOcorrencia } from '../../core/models/ocorrenci
 @Component({
   selector: 'app-cuidador-painel',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, SinaisVitaisComponent],
   templateUrl: './cuidador-painel.component.html',
   styleUrl: './cuidador-painel.component.scss',
 })

@@ -1,0 +1,68 @@
+<section class="card-sinais">
+  <div class="cab">
+    <h2>Sinais vitais</h2>
+    <span class="sub">Toque num sinal para registrar uma medição</span>
+  </div>
+
+  <div class="tiles">
+    @for (t of tipos; track t.tipo) {
+      @let ultimo = ultimos().get(t.tipo);
+      <button type="button" class="tile" [class.alerta]="ultimo?.foraDaFaixa" [class.ativo]="tipoGrafico() === t.tipo"
+        (click)="tipoGrafico.set(t.tipo); abrirForm(t.tipo)">
+        <span class="rot">{{ t.rotulo }}</span>
+        <span class="val">{{ ultimo ? ultimo.formatado : '—' }}</span>
+        @if (ultimo) {
+          <span class="quando">{{ ultimo.medidoEm | date: 'dd/MM HH:mm' }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @if (mostrarForm()) {
+    <form class="form" (ngSubmit)="salvar()">
+      <strong>{{ rotuloTipo(formTipo()) }}</strong>
+      <div class="campos">
+        @if (formTipo() === 'PRESSAO_ARTERIAL') {
+          <input type="number" name="valor" [ngModel]="formValor()" (ngModelChange)="formValor.set($event)" placeholder="Máxima (ex.: 120)" step="1" />
+          <span class="por">/</span>
+          <input type="number" name="valor2" [ngModel]="formValor2()" (ngModelChange)="formValor2.set($event)" placeholder="Mínima (ex.: 80)" step="1" />
+        } @else {
+          <input type="number" name="valor" [ngModel]="formValor()" (ngModelChange)="formValor.set($event)" placeholder="Valor" step="0.1" />
+        }
+      </div>
+      <input type="text" name="obs" [ngModel]="formObs()" (ngModelChange)="formObs.set($event)" placeholder="Observação (opcional)" />
+      <div class="acoes">
+        <button type="button" class="ghost" (click)="mostrarForm.set(false)">Cancelar</button>
+        <button type="submit">Registrar</button>
+      </div>
+    </form>
+  }
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  <div class="grafico">
+    <span class="g-tit">{{ rotuloTipo(tipoGrafico()) }} · últimos 30 dias</span>
+    @if (pontos().length === 0) {
+      <p class="vazio">Sem medições de {{ rotuloTipo(tipoGrafico()).toLowerCase() }} no período.</p>
+    } @else {
+      <svg [attr.viewBox]="'0 0 ' + largura + ' ' + altura" role="img" [attr.aria-label]="'Evolução de ' + rotuloTipo(tipoGrafico())">
+        @if (pontos().length > 1) {
+          <polyline [attr.points]="linha()" class="l1" />
+          @if (linha2()) {
+            <polyline [attr.points]="linha2()" class="l2" />
+          }
+        }
+        @for (p of pontos(); track p.sinal.id) {
+          <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" [class.fora]="p.sinal.foraDaFaixa">
+            <title>{{ p.sinal.formatado }} — {{ p.sinal.medidoEm | date: 'dd/MM HH:mm' }}</title>
+          </circle>
+          @if (p.y2 != null) {
+            <circle [attr.cx]="p.x" [attr.cy]="p.y2" r="3" class="c2" />
+          }
+        }
+      </svg>
+    }
+  </div>
+</section>
