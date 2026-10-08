@@ -16,6 +16,11 @@
       }
     </header>
 
+    <!-- @for com track recria o card ao trocar de paciente -->
+    @for (p of [paciente()!]; track p.id) {
+      <app-consentimento [pacienteId]="p.id" [nomePaciente]="p.nome" modo="titular" />
+    }
+
     @if (mensagem()) {
       <p class="mensagem" role="status">{{ mensagem() }}</p>
     }

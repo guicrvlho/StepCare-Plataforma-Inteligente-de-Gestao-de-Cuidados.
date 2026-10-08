@@ -7,6 +7,7 @@ import { DoseService } from '../../core/services/dose.service';
 import { CheckinStatus, Paciente } from '../../core/models/paciente.model';
 import { DosePendente } from '../../core/models/dose.model';
 import { extrairTelefone } from '../../core/utils/telefone.util';
+import { ConsentimentoComponent } from '../../shared/consentimento/consentimento.component';
 
 /**
  * "Meu dia": tela simplificada do App do Paciente (login próprio) e do modo autocuidado.
@@ -15,7 +16,7 @@ import { extrairTelefone } from '../../core/utils/telefone.util';
 @Component({
   selector: 'app-meu-dia',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, ConsentimentoComponent],
   templateUrl: './meu-dia.component.html',
   styleUrl: './meu-dia.component.scss',
 })

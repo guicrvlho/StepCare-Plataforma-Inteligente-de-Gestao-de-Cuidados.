@@ -1,0 +1,40 @@
+@if (status(); as s) {
+  <section class="card-consent" [class.ok]="s.vigente && !s.desatualizado" [class.titular]="modo() === 'titular'">
+    @if (s.vigente && !s.desatualizado) {
+      @if (modo() === 'familia') {
+        <h2>Consentimento LGPD ✓</h2>
+        <p>Registrado {{ formaLabel(s.forma) }} em {{ s.registradoEm | date: 'dd/MM/yyyy' }} ({{ s.registradoPorNome }}), termo {{ s.versaoTermo }}.</p>
+        <button type="button" class="link" (click)="revogar()">Revogar consentimento</button>
+      }
+    } @else {
+      <h2>{{ modo() === 'titular' ? 'Antes de começar' : 'Consentimento LGPD pendente' }}</h2>
+      @if (modo() === 'titular') {
+        <p>Para cuidar de você, o StepCare guarda seus remédios, sinais e ocorrências e mostra para sua família e seus cuidadores. Você concorda?</p>
+      } @else {
+        <p>Os dados de saúde de {{ nomePaciente() }} só podem ser tratados com o consentimento do próprio paciente (ou do responsável legal, se ele não puder decidir). Registre como foi colhido.</p>
+      }
+
+      <button type="button" class="link" (click)="verTermo.set(!verTermo())">{{ verTermo() ? 'Esconder' : 'Ler' }} o termo (versão {{ s.versaoAtual }})</button>
+      @if (verTermo()) {
+        <div class="termo">
+          <p><strong>Quais dados:</strong> identificação, alergias, contatos, remédios e doses, sinais vitais, ocorrências (com fotos, se houver), escalas e registros dos cuidadores.</p>
+          <p><strong>Para quê:</strong> organizar e acompanhar o cuidado, avisar a família e os cuidadores e gerar relatórios para levar ao médico.</p>
+          <p><strong>Quem vê:</strong> o responsável pela família, os cuidadores vinculados ao paciente e o próprio paciente. Não vendemos nem usamos dados de saúde para publicidade; anúncios no app não são personalizados por esses dados.</p>
+          <p><strong>Seus direitos:</strong> acessar, corrigir, pedir a exclusão e revogar este consentimento a qualquer momento (LGPD, art. 18), sem prejuízo do que já foi tratado antes da revogação.</p>
+        </div>
+      }
+
+      @if (modo() === 'titular') {
+        <button type="button" class="grande" (click)="registrar('TITULAR_PRESENCIAL')">Concordo</button>
+      } @else {
+        <div class="acoes">
+          <button type="button" (click)="registrar('TITULAR_PRESENCIAL')">{{ nomePaciente() }} leu e concordou</button>
+          <button type="button" class="ghost" (click)="registrar('RESPONSAVEL_LEGAL')">Sou o responsável legal (curador ou pai/mãe)</button>
+        </div>
+      }
+    }
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+  </section>
+}

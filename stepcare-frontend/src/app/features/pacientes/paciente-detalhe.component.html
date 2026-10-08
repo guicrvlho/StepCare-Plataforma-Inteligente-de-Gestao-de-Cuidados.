@@ -141,6 +141,8 @@
           </div>
         </section>
 
+        <app-consentimento [pacienteId]="p.id" [nomePaciente]="p.nome" modo="familia" />
+
         <app-rotina-paciente [pacienteId]="p.id" [podeEditar]="true" />
 
         <app-paciente-config [paciente]="p" (acessoCriado)="paciente.set($event)" />
