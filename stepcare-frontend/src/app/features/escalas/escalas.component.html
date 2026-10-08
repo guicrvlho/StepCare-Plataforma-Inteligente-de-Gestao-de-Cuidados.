@@ -64,13 +64,14 @@
               @for (d of dias(); track d.chave) {
                 <td [class.hoje]="d.hoje">
                   @for (e of linha.porDia.get(d.chave) ?? []; track e.id) {
-                    <div class="turno">
+                    <div class="turno" role="button" tabindex="0" title="Editar turno"
+                      (click)="editarTurno(e)" (keydown.enter)="editarTurno(e)">
                       <span class="t-hora">{{ hora(e.inicio) }}–{{ hora(e.fim) }}</span>
                       <span class="t-quem">{{ outroNome(e) }}</span>
                       @if (e.observacao) {
                         <span class="t-obs">{{ e.observacao }}</span>
                       }
-                      <button type="button" class="t-del" (click)="excluir(e)" aria-label="Remover turno">
+                      <button type="button" class="t-del" (click)="$event.stopPropagation(); excluir(e)" aria-label="Remover turno">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                       </button>
                     </div>
@@ -104,7 +105,7 @@
           @for (item of a.itens; track item.escala.id) {
             <div class="m-turno">
               <span class="m-hora">{{ hora(item.escala.inicio) }}<br />{{ hora(item.escala.fim) }}</span>
-              <div class="m-info">
+              <div class="m-info" role="button" tabindex="0" (click)="editarTurno(item.escala)" (keydown.enter)="editarTurno(item.escala)">
                 <div class="m-linha">{{ item.linhaNome }}</div>
                 <div class="m-outro">{{ modo() === 'cuidador' ? 'Paciente' : 'Cuidador' }}: {{ outroNome(item.escala) }}</div>
                 @if (item.escala.observacao) {
@@ -127,7 +128,7 @@
 @if (mostrarForm()) {
   <div class="modal-overlay" (click)="fecharForm()">
     <form class="modal" [formGroup]="form" (ngSubmit)="salvar()" (click)="$event.stopPropagation()">
-      <h2>Novo turno</h2>
+      <h2>{{ editandoId() ? 'Editar turno' : 'Novo turno' }}</h2>
 
       <label>
         Cuidador
@@ -172,11 +173,13 @@
         <input type="text" formControlName="observacao" placeholder="Ex.: levar para fisioterapia" />
       </label>
 
-      <label>
-        Repetir nas próximas semanas
-        <input type="number" formControlName="repetirSemanas" min="0" max="52" />
-        <small>0 = só este turno. Ex.: 3 cria também nas 3 semanas seguintes, no mesmo dia e horário.</small>
-      </label>
+      @if (!editandoId()) {
+        <label>
+          Repetir nas próximas semanas
+          <input type="number" formControlName="repetirSemanas" min="0" max="52" />
+          <small>0 = só este turno. Ex.: 3 cria também nas 3 semanas seguintes, no mesmo dia e horário.</small>
+        </label>
+      }
 
       @if (erro()) {
         <p class="estado erro" role="alert">{{ erro() }}</p>

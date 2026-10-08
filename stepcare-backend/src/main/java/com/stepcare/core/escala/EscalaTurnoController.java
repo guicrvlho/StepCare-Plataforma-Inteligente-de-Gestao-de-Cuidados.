@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -46,6 +47,11 @@ public class EscalaTurnoController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant ate) {
         return escalaTurnoService.listar(currentUserProvider.getCurrentUser(), cuidadorId, pacienteId, de, ate);
+    }
+
+    @PutMapping("/{id}")
+    public EscalaResponse atualizar(@PathVariable UUID id, @Valid @RequestBody CriarEscalaRequest request) {
+        return escalaTurnoService.atualizar(currentUserProvider.getCurrentUser(), id, request);
     }
 
     @DeleteMapping("/{id}")

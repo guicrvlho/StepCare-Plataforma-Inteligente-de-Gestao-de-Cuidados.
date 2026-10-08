@@ -51,15 +51,7 @@ public class EscalaTurnoService {
         }
 
         Paciente paciente = pacienteAccessService.carregarComAcesso(usuarioAtual, request.pacienteId());
-
-        Usuario cuidador = usuarioRepository.findById(request.cuidadorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cuidador não encontrado"));
-        if (cuidador.getRolePrincipal() != RolePrincipal.CUIDADOR) {
-            throw new IllegalArgumentException("Usuário informado não é um cuidador");
-        }
-        if (cuidador.getFamilia() == null || !cuidador.getFamilia().getId().equals(usuarioAtual.familiaId())) {
-            throw new AccessDeniedTenantException("Cuidador não pertence à sua família");
-        }
+        Usuario cuidador = carregarCuidadorDaFamilia(usuarioAtual, request.cuidadorId());
 
         int repeticoes = request.repetirSemanas() == null ? 0 : Math.min(Math.max(request.repetirSemanas(), 0), MAX_REPETICOES);
 
@@ -92,8 +84,30 @@ public class EscalaTurnoService {
                 .toList();
     }
 
+    /** Edita um turno agendado (só ele, sem afetar as repetições criadas junto). */
+    @Transactional
+    public EscalaResponse atualizar(AuthenticatedUser usuarioAtual, UUID escalaId, CriarEscalaRequest request) {
+        EscalaTurno escala = carregarDaFamilia(usuarioAtual, escalaId);
+        if (!request.fim().isAfter(request.inicio())) {
+            throw new IllegalArgumentException("O fim do turno deve ser depois do início");
+        }
+
+        escala.setPaciente(pacienteAccessService.carregarComAcesso(usuarioAtual, request.pacienteId()));
+        escala.setCuidador(carregarCuidadorDaFamilia(usuarioAtual, request.cuidadorId()));
+        escala.setInicio(request.inicio());
+        escala.setFim(request.fim());
+        escala.setObservacao(request.observacao());
+        // novo horário ou cuidador: o alerta de plantão não iniciado volta a valer
+        escala.setAlertaNaoIniciadoEm(null);
+        return EscalaResponse.from(escala);
+    }
+
     @Transactional
     public void excluir(AuthenticatedUser usuarioAtual, UUID escalaId) {
+        escalaTurnoRepository.delete(carregarDaFamilia(usuarioAtual, escalaId));
+    }
+
+    private EscalaTurno carregarDaFamilia(AuthenticatedUser usuarioAtual, UUID escalaId) {
         AuthorizationUtils.exigirRole(usuarioAtual, "Apenas o Responsável pode alterar a escala",
                 RolePrincipal.RESPONSAVEL, RolePrincipal.ADMIN_ORG);
 
@@ -102,7 +116,18 @@ public class EscalaTurnoService {
         if (!escala.getFamilia().getId().equals(usuarioAtual.familiaId())) {
             throw new AccessDeniedTenantException("Este turno não pertence à sua família");
         }
+        return escala;
+    }
 
-        escalaTurnoRepository.delete(escala);
+    private Usuario carregarCuidadorDaFamilia(AuthenticatedUser usuarioAtual, UUID cuidadorId) {
+        Usuario cuidador = usuarioRepository.findById(cuidadorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cuidador não encontrado"));
+        if (cuidador.getRolePrincipal() != RolePrincipal.CUIDADOR) {
+            throw new IllegalArgumentException("Usuário informado não é um cuidador");
+        }
+        if (cuidador.getFamilia() == null || !cuidador.getFamilia().getId().equals(usuarioAtual.familiaId())) {
+            throw new AccessDeniedTenantException("Cuidador não pertence à sua família");
+        }
+        return cuidador;
     }
 }

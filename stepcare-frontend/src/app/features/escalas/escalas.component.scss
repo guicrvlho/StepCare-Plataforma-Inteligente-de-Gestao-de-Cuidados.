@@ -284,6 +284,11 @@ header {
   border-radius: 7px;
   padding: 6px 22px 6px 8px;
   margin-bottom: 5px;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.97);
+  }
 
   .t-hora {
     display: block;
@@ -522,6 +527,7 @@ header {
   .m-info {
     flex: 1;
     min-width: 0;
+    cursor: pointer;
   }
 
   .m-linha {

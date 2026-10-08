@@ -48,6 +48,8 @@ export class EscalasComponent implements OnInit {
   protected readonly modo = signal<Modo>('cuidador');
   protected readonly inicioSemana = signal<Date>(EscalasComponent.segundaFeira(new Date()));
   protected readonly mostrarForm = signal(false);
+  /** Id do turno em edição; null quando o formulário cria um turno novo. */
+  protected readonly editandoId = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     cuidadorId: ['', Validators.required],
@@ -163,8 +165,28 @@ export class EscalasComponent implements OnInit {
     return this.cuidadores().length > 0 && this.pacientes().length > 0;
   }
 
+  /** Abre o formulário preenchido com um turno existente para edição. */
+  protected editarTurno(escala: EscalaTurno): void {
+    this.erro.set(null);
+    const inicio = new Date(escala.inicio);
+    const doisDigitos = (n: number) => String(n).padStart(2, '0');
+    const horaLocal = (d: Date) => `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
+    this.form.reset({
+      cuidadorId: escala.cuidadorId,
+      pacienteId: escala.pacienteId,
+      data: EscalasComponent.chaveDia(inicio),
+      horaInicio: horaLocal(inicio),
+      horaFim: horaLocal(new Date(escala.fim)),
+      observacao: escala.observacao ?? '',
+      repetirSemanas: 0,
+    });
+    this.editandoId.set(escala.id);
+    this.mostrarForm.set(true);
+  }
+
   protected abrirForm(linhaId?: string, diaChave?: string): void {
     this.erro.set(null);
+    this.editandoId.set(null);
     this.form.reset({
       cuidadorId: '',
       pacienteId: '',
@@ -207,17 +229,20 @@ export class EscalasComponent implements OnInit {
 
     this.salvando.set(true);
     this.erro.set(null);
+    const payload = {
+      cuidadorId: v.cuidadorId,
+      pacienteId: v.pacienteId,
+      inicio: inicio.toISOString(),
+      fim: fim.toISOString(),
+      observacao: v.observacao || null,
+    };
+    const editandoId = this.editandoId();
     try {
-      await firstValueFrom(
-        this.escalaService.criar({
-          cuidadorId: v.cuidadorId,
-          pacienteId: v.pacienteId,
-          inicio: inicio.toISOString(),
-          fim: fim.toISOString(),
-          observacao: v.observacao || null,
-          repetirSemanas: v.repetirSemanas ?? 0,
-        }),
-      );
+      if (editandoId) {
+        await firstValueFrom(this.escalaService.atualizar(editandoId, payload));
+      } else {
+        await firstValueFrom(this.escalaService.criar({ ...payload, repetirSemanas: v.repetirSemanas ?? 0 }));
+      }
       this.mostrarForm.set(false);
       this.carregar();
     } catch {

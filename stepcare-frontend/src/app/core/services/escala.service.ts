@@ -21,6 +21,10 @@ export class EscalaService {
     return this.http.post<EscalaTurno[]>(`${API_BASE_URL}/escalas`, payload);
   }
 
+  atualizar(id: string, payload: CriarEscalaPayload): Observable<EscalaTurno> {
+    return this.http.put<EscalaTurno>(`${API_BASE_URL}/escalas/${id}`, payload);
+  }
+
   excluir(id: string): Observable<void> {
     return this.http.delete<void>(`${API_BASE_URL}/escalas/${id}`);
   }
