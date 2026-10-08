@@ -13,4 +13,11 @@ public interface TurnoRepository extends JpaRepository<Turno, UUID> {
     List<Turno> findByPacienteIdOrderByInicioDesc(UUID pacienteId);
 
     List<Turno> findByCuidadorIdOrderByInicioDesc(UUID cuidadorId);
+
+    boolean existsByCuidadorIdAndPacienteIdAndInicioAfter(UUID cuidadorId, UUID pacienteId, java.time.Instant depoisDe);
+
+    /** Último turno encerrado do paciente: base da passagem de plantão para quem chega. */
+    Optional<Turno> findFirstByPacienteIdAndStatusOrderByFimDesc(UUID pacienteId, StatusTurno status);
+
+    List<Turno> findByCuidadorIdAndInicioBetweenOrderByInicioAsc(UUID cuidadorId, java.time.Instant de, java.time.Instant ate);
 }

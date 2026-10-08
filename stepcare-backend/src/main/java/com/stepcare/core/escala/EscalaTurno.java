@@ -56,4 +56,8 @@ public class EscalaTurno extends Auditable {
 
     @Column(columnDefinition = "text")
     private String observacao;
+
+    /** Quando o alerta de plantão não iniciado foi disparado (nulo = ainda não alertado). */
+    @Column(name = "alerta_nao_iniciado_em")
+    private Instant alertaNaoIniciadoEm;
 }
