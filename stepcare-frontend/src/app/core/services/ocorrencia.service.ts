@@ -14,7 +14,8 @@ export class OcorrenciaService {
 
   registrar(
     pacienteId: string,
-    turnoId: string,
+    /** null para registro fora de turno (Responsável ou autocuidado). */
+    turnoId: string | null,
     tipo: TipoOcorrencia,
     descricao: string,
     gravidade: GravidadeOcorrencia,

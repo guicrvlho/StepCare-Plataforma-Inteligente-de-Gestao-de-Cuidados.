@@ -8,6 +8,9 @@ import com.stepcare.core.paciente.dto.AtualizarPacienteRequest;
 import com.stepcare.core.paciente.dto.CriarPacienteRequest;
 import com.stepcare.core.paciente.dto.PacienteResponse;
 import com.stepcare.core.usuario.RolePrincipal;
+import com.stepcare.core.usuario.Usuario;
+import com.stepcare.core.usuario.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,15 +24,21 @@ public class PacienteService {
     private final FamiliaRepository familiaRepository;
     private final CuidadorPacienteRepository cuidadorPacienteRepository;
     private final PacienteAccessService pacienteAccessService;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public PacienteService(PacienteRepository pacienteRepository,
                             FamiliaRepository familiaRepository,
                             CuidadorPacienteRepository cuidadorPacienteRepository,
-                            PacienteAccessService pacienteAccessService) {
+                            PacienteAccessService pacienteAccessService,
+                            UsuarioRepository usuarioRepository,
+                            PasswordEncoder passwordEncoder) {
         this.pacienteRepository = pacienteRepository;
         this.familiaRepository = familiaRepository;
         this.cuidadorPacienteRepository = cuidadorPacienteRepository;
         this.pacienteAccessService = pacienteAccessService;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -53,13 +62,47 @@ public class PacienteService {
 
     @Transactional(readOnly = true)
     public List<PacienteResponse> listar(AuthenticatedUser usuarioAtual) {
-        List<Paciente> pacientes = usuarioAtual.role() == RolePrincipal.CUIDADOR
-                ? cuidadorPacienteRepository.findByCuidadorIdAndAtivoTrue(usuarioAtual.usuarioId()).stream()
+        List<Paciente> pacientes = switch (usuarioAtual.role()) {
+            case CUIDADOR -> cuidadorPacienteRepository.findByCuidadorIdAndAtivoTrue(usuarioAtual.usuarioId()).stream()
                     .map(com.stepcare.core.cuidadorpaciente.CuidadorPaciente::getPaciente)
-                    .toList()
-                : pacienteRepository.findByFamiliaIdAndAtivoTrue(usuarioAtual.familiaId());
+                    .toList();
+            case PACIENTE -> pacienteRepository.findByUsuarioId(usuarioAtual.usuarioId()).stream().toList();
+            case RESPONSAVEL, ADMIN_ORG -> pacienteRepository.findByFamiliaIdAndAtivoTrue(usuarioAtual.familiaId());
+        };
 
         return pacientes.stream().map(PacienteResponse::from).toList();
+    }
+
+    /**
+     * Cria o login próprio do paciente (perfil PACIENTE) para usar o App do Paciente: ver remédios do
+     * dia, confirmar que tomou, responder o check-in e acionar o SOS. Só o Responsável cria.
+     */
+    @Transactional
+    public PacienteResponse criarAcessoPaciente(AuthenticatedUser usuarioAtual, UUID pacienteId, String email, String senha) {
+        AuthorizationUtils.exigirRole(usuarioAtual, "Apenas o Responsável pode criar o acesso do paciente",
+                RolePrincipal.RESPONSAVEL, RolePrincipal.ADMIN_ORG);
+        Paciente paciente = pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
+        if (paciente.getUsuario() != null) {
+            throw new IllegalArgumentException("Este paciente já tem acesso próprio");
+        }
+        if (email == null || !email.contains("@")) {
+            throw new IllegalArgumentException("Informe um e-mail válido");
+        }
+        if (senha == null || senha.length() < 6) {
+            throw new IllegalArgumentException("A senha precisa ter pelo menos 6 caracteres");
+        }
+        if (usuarioRepository.findByEmail(email.trim()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um usuário cadastrado com este e-mail");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setFamilia(paciente.getFamilia());
+        usuario.setNome(paciente.getNome());
+        usuario.setEmail(email.trim());
+        usuario.setRolePrincipal(RolePrincipal.PACIENTE);
+        usuario.setSenhaHash(passwordEncoder.encode(senha));
+        paciente.setUsuario(usuarioRepository.save(usuario));
+        return PacienteResponse.from(paciente);
     }
 
     @Transactional(readOnly = true)

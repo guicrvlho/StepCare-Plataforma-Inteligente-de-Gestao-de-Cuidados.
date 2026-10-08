@@ -18,7 +18,8 @@ export class DoseService {
 
   registrar(
     medicamentoId: string,
-    turnoId: string,
+    /** null quando o próprio paciente (ou o Responsável) confirma fora de um turno. */
+    turnoId: string | null,
     horarioPrevisto: string,
     status: StatusDose,
     foto: File | null,

@@ -31,7 +31,9 @@ public class PacienteAccessService {
         boolean autorizado = switch (usuarioAtual.role()) {
             case CUIDADOR -> cuidadorPacienteRepository
                     .existsByCuidadorIdAndPacienteIdAndAtivoTrue(usuarioAtual.usuarioId(), pacienteId);
-            case RESPONSAVEL, ADMIN_ORG, PACIENTE -> paciente.getFamilia().getId().equals(usuarioAtual.familiaId());
+            case RESPONSAVEL, ADMIN_ORG -> paciente.getFamilia().getId().equals(usuarioAtual.familiaId());
+            // o paciente com login próprio só enxerga o próprio registro, não o resto da família
+            case PACIENTE -> paciente.getUsuario() != null && paciente.getUsuario().getId().equals(usuarioAtual.usuarioId());
         };
 
         if (!autorizado) {

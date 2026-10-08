@@ -47,13 +47,9 @@
         </div>
       </div>
       <div class="hero-actions">
-        @if (turnoAberto()) {
-          <button class="solid" type="button" (click)="mostrarFormOcorrencia.set(!mostrarFormOcorrencia())">
-            {{ mostrarFormOcorrencia() ? 'Cancelar' : 'Registrar ocorrência' }}
-          </button>
-        } @else {
-          <button class="solid" type="button" disabled title="Abra um turno para registrar uma ocorrência">Registrar ocorrência</button>
-        }
+        <button class="solid" type="button" (click)="mostrarFormOcorrencia.set(!mostrarFormOcorrencia())">
+          {{ mostrarFormOcorrencia() ? 'Cancelar' : 'Registrar ocorrência' }}
+        </button>
         <a class="ghost" [routerLink]="['/responsavel/pacientes', p.id, 'editar']">Editar ficha</a>
         <button class="ghost danger" type="button" (click)="confirmandoExclusaoPaciente.set(true)">Excluir paciente</button>
         @if (telefoneEmergencia(); as tel) {
@@ -146,6 +142,8 @@
         </section>
 
         <app-rotina-paciente [pacienteId]="p.id" [podeEditar]="true" />
+
+        <app-paciente-config [paciente]="p" (acessoCriado)="paciente.set($event)" />
       </div>
 
       <div class="col lateral">

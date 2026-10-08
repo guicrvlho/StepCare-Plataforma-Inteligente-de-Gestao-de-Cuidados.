@@ -57,4 +57,14 @@ public class PacienteController {
         pacienteService.inativar(currentUserProvider.getCurrentUser(), id);
         return ResponseEntity.noContent().build();
     }
+
+    public record AcessoPacienteRequest(String email, String senha) {
+    }
+
+    @PostMapping("/{id}/acesso")
+    public ResponseEntity<PacienteResponse> criarAcesso(@PathVariable UUID id, @RequestBody AcessoPacienteRequest request) {
+        PacienteResponse response = pacienteService.criarAcessoPaciente(currentUserProvider.getCurrentUser(), id,
+                request.email(), request.senha());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
 }

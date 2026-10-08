@@ -8,7 +8,8 @@ import java.util.UUID;
 
 public record CriarDoseRequest(
         @NotNull UUID medicamentoId,
-        @NotNull UUID turnoId,
+        /** Obrigatório para o Cuidador; paciente em autocuidado e Responsável confirmam sem turno. */
+        UUID turnoId,
         @NotNull Instant horarioPrevisto,
         @NotNull StatusDose status
 ) {

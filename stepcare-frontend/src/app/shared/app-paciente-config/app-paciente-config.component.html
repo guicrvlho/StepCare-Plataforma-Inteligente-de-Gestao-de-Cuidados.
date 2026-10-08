@@ -1,0 +1,45 @@
+<section class="card-config">
+  <h2>App do paciente</h2>
+
+  <div class="bloco">
+    <h3>Acesso próprio</h3>
+    @if (paciente().acessoEmail) {
+      <p>{{ paciente().nome }} entra com <strong>{{ paciente().acessoEmail }}</strong> e vê a tela “Meu dia”: remédios, check-in e SOS.</p>
+    } @else {
+      <p>Crie um login para {{ paciente().nome }} usar a tela simples “Meu dia” no próprio celular.</p>
+      <form (ngSubmit)="criarAcesso()">
+        <input type="email" name="email" [ngModel]="email()" (ngModelChange)="email.set($event)" placeholder="E-mail do paciente" />
+        <input type="text" name="senha" [ngModel]="senha()" (ngModelChange)="senha.set($event)" placeholder="Senha (mín. 6)" />
+        <button type="submit" [disabled]="!email().trim() || senha().length < 6">Criar acesso</button>
+      </form>
+    }
+  </div>
+
+  <div class="bloco">
+    <h3>Check-in diário</h3>
+    <p>Todo dia, a partir do horário, {{ paciente().nome }} confirma “Estou bem”. Sem resposta em {{ checkin()?.toleranciaMin ?? 120 }} min, você é avisado.</p>
+    <div class="linha">
+      <input type="time" name="horario" [ngModel]="horario()" (ngModelChange)="horario.set($event)" />
+      @if (checkin()?.ativo) {
+        <button type="button" (click)="salvarCheckin(true)">Salvar horário</button>
+        <button type="button" class="ghost" (click)="salvarCheckin(false)">Desativar</button>
+      } @else {
+        <button type="button" (click)="salvarCheckin(true)">Ativar check-in</button>
+      }
+    </div>
+    @if (checkin(); as c) {
+      @if (c.ativo) {
+        <p class="status" [class.ok]="c.respondidoHoje" [class.alerta]="c.pendente">
+          {{ c.respondidoHoje ? 'Respondeu hoje ✓' : c.pendente ? 'Ainda não respondeu hoje' : 'Aguardando o horário de hoje' }}
+        </p>
+      }
+    }
+  </div>
+
+  @if (mensagem()) {
+    <p class="msg" role="status">{{ mensagem() }}</p>
+  }
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+</section>

@@ -1,0 +1,91 @@
+<div class="meu-dia">
+  @if (carregando()) {
+    <p class="estado">Carregando…</p>
+  } @else if (!paciente()) {
+    <p class="estado">Nenhum cadastro de paciente encontrado para esta conta.</p>
+  } @else {
+    <header>
+      <h1>{{ saudacao() }}, {{ primeiroNome() }}!</h1>
+      <p>{{ hoje | date: "EEEE, d 'de' MMMM" }}</p>
+      @if (pacientes().length > 1) {
+        <div class="chips">
+          @for (p of pacientes(); track p.id) {
+            <button type="button" [class.on]="p.id === pacienteId()" (click)="selecionar(p.id)">{{ p.nome }}</button>
+          }
+        </div>
+      }
+    </header>
+
+    @if (mensagem()) {
+      <p class="mensagem" role="status">{{ mensagem() }}</p>
+    }
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+
+    @if (checkin(); as c) {
+      @if (c.ativo) {
+        <section class="bloco checkin" [class.feito]="c.respondidoHoje">
+          @if (c.respondidoHoje) {
+            <h2>✓ Você já confirmou hoje</h2>
+            <p>Às {{ c.respondidoEm | date: 'HH:mm' }}. Sua família está tranquila.</p>
+          } @else {
+            <h2>Como você está hoje?</h2>
+            <button type="button" class="grande verde" (click)="estouBem()">Estou bem</button>
+          }
+        </section>
+      }
+    }
+
+    <section class="bloco">
+      <h2>Meus remédios de hoje</h2>
+      @for (dose of doses(); track dose.medicamentoId + dose.horarioPrevisto) {
+        <div class="remedio" [class.atrasado]="dose.atrasada">
+          <div class="r-info">
+            <span class="r-hora">{{ dose.horarioPrevisto | date: 'HH:mm' }}</span>
+            <span class="r-nome">{{ dose.medicamentoNome }}</span>
+            @if (dose.atrasada) {
+              <span class="r-alerta">Atrasado</span>
+            }
+          </div>
+          @if (dose.exigeFoto) {
+            <label class="foto">
+              <input type="file" accept="image/*" capture="environment" (change)="escolherFoto(dose, $event)" />
+              {{ temFoto(dose) ? '📷 Foto pronta' : '📷 Tirar foto' }}
+            </label>
+          }
+          <button type="button" class="grande" (click)="tomei(dose)">Tomei</button>
+        </div>
+      } @empty {
+        <p class="vazio">Nenhum remédio pendente agora. 👍</p>
+      }
+    </section>
+
+    <section class="bloco">
+      <h2>Ligar para</h2>
+      <div class="contatos">
+        @if (telefoneEmergencia(); as tel) {
+          <a class="grande contato" [href]="'tel:' + tel">📞 {{ paciente()!.contatoEmergencia }}</a>
+        }
+        <a class="grande contato" href="tel:192">🚑 SAMU — 192</a>
+      </div>
+    </section>
+
+    <section class="bloco sos">
+      @if (sosEnviado()) {
+        <h2>Sua família foi avisada</h2>
+        <p>Fique onde está, se puder. Se for grave, ligue para o SAMU (192).</p>
+      } @else if (confirmandoSos()) {
+        <h2>Pedir ajuda agora?</h2>
+        <p>Vamos avisar sua família na hora.</p>
+        <div class="sos-acoes">
+          <button type="button" class="grande vermelho" (click)="enviarSos()">Sim, preciso de ajuda</button>
+          <button type="button" class="grande neutro" (click)="confirmandoSos.set(false)">Cancelar</button>
+        </div>
+      } @else {
+        <button type="button" class="botao-sos" (click)="confirmandoSos.set(true)">SOS</button>
+        <p>Toque se precisar de ajuda</p>
+      }
+    </section>
+  }
+</div>

@@ -25,7 +25,7 @@ public record DoseResponse(
                 dose.getId(),
                 dose.getMedicamento().getId(),
                 dose.getMedicamento().getNome(),
-                dose.getTurno().getId(),
+                dose.getTurno() != null ? dose.getTurno().getId() : null,
                 dose.getHorarioPrevisto(),
                 dose.getHorarioAplicado(),
                 dose.getFotoUrl() != null,

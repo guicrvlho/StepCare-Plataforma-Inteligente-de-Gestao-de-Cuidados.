@@ -16,7 +16,9 @@ public record PacienteResponse(
         String alergias,
         String fobias,
         String contatoEmergencia,
-        String medicoResponsavel
+        String medicoResponsavel,
+        /** E-mail do login próprio do paciente, ou null se ele ainda não tem acesso. */
+        String acessoEmail
 ) {
 
     public static PacienteResponse from(Paciente paciente) {
@@ -30,6 +32,7 @@ public record PacienteResponse(
                 paciente.getAlergias(),
                 paciente.getFobias(),
                 paciente.getContatoEmergencia(),
-                paciente.getMedicoResponsavel());
+                paciente.getMedicoResponsavel(),
+                paciente.getUsuario() != null ? paciente.getUsuario().getEmail() : null);
     }
 }

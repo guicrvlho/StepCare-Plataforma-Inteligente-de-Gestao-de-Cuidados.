@@ -48,6 +48,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/escalas/escalas.component').then((m) => m.EscalasComponent),
       },
       {
+        // modo simples para quem está em autocuidado (mesma tela do App do Paciente)
+        path: 'meu-dia',
+        loadComponent: () => import('./features/meu-dia/meu-dia.component').then((m) => m.MeuDiaComponent),
+      },
+      {
         path: 'medicamentos',
         loadComponent: () =>
           import('./features/medicamentos/medicamentos.component').then((m) => m.MedicamentosComponent),

@@ -12,6 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import com.stepcare.core.usuario.Usuario;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -62,4 +64,19 @@ public class Paciente extends Auditable {
 
     @Column(nullable = false)
     private boolean ativo = true;
+
+    /** Check-in diário: a partir de checkinHorario o paciente confirma que está bem. */
+    @Column(name = "checkin_ativo", nullable = false)
+    private boolean checkinAtivo = false;
+
+    @Column(name = "checkin_horario")
+    private java.time.LocalTime checkinHorario;
+
+    @Column(name = "checkin_tolerancia_min", nullable = false)
+    private int checkinToleranciaMin = 120;
+
+    /** Login próprio do paciente (perfil PACIENTE), criado pelo Responsável. Nulo se não houver. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
 }

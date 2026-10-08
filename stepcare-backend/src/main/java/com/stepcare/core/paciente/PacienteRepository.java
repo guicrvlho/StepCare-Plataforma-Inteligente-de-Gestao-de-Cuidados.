@@ -12,4 +12,9 @@ public interface PacienteRepository extends JpaRepository<Paciente, UUID> {
 
     /** Uso obrigatório em toda leitura de paciente por id, para reforçar isolamento por tenant. */
     Optional<Paciente> findByIdAndFamiliaId(UUID id, UUID familiaId);
+
+    List<Paciente> findByCheckinAtivoTrueAndAtivoTrue();
+
+    /** O paciente que um usuário PACIENTE representa (login próprio). */
+    Optional<Paciente> findByUsuarioId(UUID usuarioId);
 }

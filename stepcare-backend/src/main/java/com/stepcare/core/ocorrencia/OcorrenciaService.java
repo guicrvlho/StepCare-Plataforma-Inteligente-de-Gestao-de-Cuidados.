@@ -82,6 +82,26 @@ public class OcorrenciaService {
         return OcorrenciaResponse.from(ocorrencia);
     }
 
+    @Transactional
+    public OcorrenciaResponse sos(AuthenticatedUser usuarioAtual, UUID pacienteId, String mensagem) {
+        Paciente paciente = pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
+        var quem = usuarioRepository.getReferenceById(usuarioAtual.usuarioId());
+
+        Ocorrencia ocorrencia = new Ocorrencia();
+        ocorrencia.setPaciente(paciente);
+        ocorrencia.setTipo(TipoOcorrencia.SOS);
+        ocorrencia.setGravidade(GravidadeOcorrencia.ALTA);
+        ocorrencia.setDescricao(mensagem == null || mensagem.isBlank() ? "Pedido de socorro pelo app" : mensagem.trim());
+        ocorrencia.setRegistradoPor(quem);
+        ocorrencia = ocorrenciaRepository.save(ocorrencia);
+
+        notificacaoService.notificarResponsaveis(paciente.getFamilia().getId(), TipoNotificacao.SOS,
+                "SOS: " + paciente.getNome() + " pediu ajuda",
+                "Acionado por " + quem.getNome() + ". Ligue agora para confirmar. " + ocorrencia.getDescricao(),
+                "OCORRENCIA:" + ocorrencia.getId());
+        return OcorrenciaResponse.from(ocorrencia);
+    }
+
     @Transactional(readOnly = true)
     public List<OcorrenciaResponse> listarPorPaciente(AuthenticatedUser usuarioAtual, UUID pacienteId) {
         pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);

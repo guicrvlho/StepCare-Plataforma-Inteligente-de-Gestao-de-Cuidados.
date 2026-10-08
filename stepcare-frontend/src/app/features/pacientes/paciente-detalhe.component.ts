@@ -22,11 +22,12 @@ import { TIPO_OCORRENCIA_LABEL, GRAVIDADE_COR } from '../../core/utils/ocorrenci
 import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 import { RotinaPacienteComponent } from '../../shared/rotina-paciente/rotina-paciente.component';
 import { SinaisVitaisComponent } from '../../shared/sinais-vitais/sinais-vitais.component';
+import { AppPacienteConfigComponent } from '../../shared/app-paciente-config/app-paciente-config.component';
 
 @Component({
   selector: 'app-paciente-detalhe',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent, SinaisVitaisComponent],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmModalComponent, RotinaPacienteComponent, SinaisVitaisComponent, AppPacienteConfigComponent],
   templateUrl: './paciente-detalhe.component.html',
   styleUrl: './paciente-detalhe.component.scss',
 })
@@ -217,15 +218,16 @@ export class PacienteDetalheComponent implements OnInit {
   }
 
   async registrarOcorrencia(): Promise<void> {
+    // Com turno aberto a ocorrência fica ligada a ele; sem turno, o Responsável registra direto.
     const turno = this.turnoAberto();
-    if (this.formOcorrencia.invalid || !turno) {
+    if (this.formOcorrencia.invalid) {
       return;
     }
     const valores = this.formOcorrencia.getRawValue();
     this.acaoErro.set(null);
     try {
       await firstValueFrom(
-        this.ocorrenciaService.registrar(this.pacienteId, turno.id, valores.tipo, valores.descricao, valores.gravidade, null),
+        this.ocorrenciaService.registrar(this.pacienteId, turno?.id ?? null, valores.tipo, valores.descricao, valores.gravidade, null),
       );
       this.formOcorrencia.reset({ tipo: 'OUTRO', gravidade: 'BAIXA', descricao: '' });
       this.mostrarFormOcorrencia.set(false);

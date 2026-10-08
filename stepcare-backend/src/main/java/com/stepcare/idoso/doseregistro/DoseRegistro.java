@@ -41,8 +41,9 @@ public class DoseRegistro extends Auditable {
     @JoinColumn(name = "medicamento_id", nullable = false)
     private Medicamento medicamento;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "turno_id", nullable = false)
+    /** Nulo quando o próprio paciente (ou o Responsável) confirma a dose fora de um turno. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "turno_id")
     private Turno turno;
 
     @Column(name = "horario_previsto", nullable = false)

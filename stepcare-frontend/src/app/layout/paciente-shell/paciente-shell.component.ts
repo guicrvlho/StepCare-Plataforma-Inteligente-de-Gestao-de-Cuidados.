@@ -1,10 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { MeuDiaComponent } from '../../features/meu-dia/meu-dia.component';
 
+/** App do Paciente (login próprio): só a tela "Meu dia", simples e com letras grandes. */
 @Component({
   selector: 'app-paciente-shell',
   standalone: true,
+  imports: [MeuDiaComponent],
   template: `
     <header class="top-bar">
       <span class="brand">StepCare</span>
@@ -19,9 +22,7 @@ import { AuthService } from '../../core/auth/auth.service';
       </div>
     </header>
     <main class="shell-main">
-      <p style="padding: 24px; color: var(--ink-muted); font-size: 14px;">
-        Área do Paciente: rotina visual simplificada é escopo de fase posterior ao MVP.
-      </p>
+      <app-meu-dia />
     </main>
   `,
   styleUrl: '../cuidador-shell/cuidador-shell.component.scss',
