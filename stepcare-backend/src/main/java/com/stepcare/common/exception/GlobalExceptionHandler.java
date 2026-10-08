@@ -13,6 +13,8 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -62,8 +64,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "Operação conflita com um registro existente (ex.: dose ou turno duplicado)");
     }
 
+    /** JSON malformado ou em codificação inválida: erro do cliente, não do servidor. */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleCorpoInvalido(org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido (verifique o JSON e a codificação UTF-8)");
+    }
+
+    /** Erro não previsto: devolve mensagem genérica ao cliente, mas registra a causa para diagnóstico. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex) {
+        log.error("Erro inesperado ao processar a requisição", ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Erro inesperado ao processar a requisição");
     }
 
