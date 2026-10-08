@@ -10,4 +10,13 @@ export interface Turno {
   status: StatusTurno;
   resumoAbertura: string | null;
   resumoFechamento: string | null;
+  passagemFeito: string | null;
+  passagemPendencias: string | null;
+  passagemRecado: string | null;
+}
+
+export interface PassagemPlantao {
+  feito?: string | null;
+  pendencias?: string | null;
+  recado?: string | null;
 }

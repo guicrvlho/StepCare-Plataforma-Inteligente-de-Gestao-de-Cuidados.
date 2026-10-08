@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -72,11 +73,31 @@ public class TurnoService {
         turno.setStatus(StatusTurno.FECHADO);
         turno.setFim(Instant.now());
         turno.setResumoFechamento(request.resumoFechamento());
+        turno.setPassagemFeito(textoOuNulo(request.feito()));
+        turno.setPassagemPendencias(textoOuNulo(request.pendencias()));
+        turno.setPassagemRecado(textoOuNulo(request.recado()));
 
+        StringBuilder corpo = new StringBuilder(turno.getPaciente().getNome() + ": turno encerrado por "
+                + turno.getCuidador().getNome() + ".");
+        if (turno.getPassagemPendencias() != null) {
+            corpo.append(" Pendências: ").append(turno.getPassagemPendencias());
+        }
         notificacaoService.notificarResponsaveis(turno.getPaciente().getFamilia().getId(), TipoNotificacao.TURNO_FECHADO,
-                "Turno fechado", turno.getPaciente().getNome() + ": turno encerrado", "TURNO:" + turno.getId());
+                "Turno fechado", corpo.toString(), "TURNO:" + turno.getId());
 
         return TurnoResponse.from(turno);
+    }
+
+    /** Última passagem de plantão do paciente, mostrada a quem vai abrir o próximo turno. */
+    @Transactional(readOnly = true)
+    public Optional<TurnoResponse> ultimaPassagem(AuthenticatedUser usuarioAtual, UUID pacienteId) {
+        pacienteAccessService.carregarComAcesso(usuarioAtual, pacienteId);
+        return turnoRepository.findFirstByPacienteIdAndStatusOrderByFimDesc(pacienteId, StatusTurno.FECHADO)
+                .map(TurnoResponse::from);
+    }
+
+    private static String textoOuNulo(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
     }
 
     @Transactional(readOnly = true)

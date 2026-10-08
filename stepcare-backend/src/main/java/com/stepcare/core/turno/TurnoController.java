@@ -48,6 +48,14 @@ public class TurnoController {
         return turnoService.listar(currentUserProvider.getCurrentUser(), pacienteId, status);
     }
 
+    /** 204 quando o paciente ainda não tem turno encerrado. */
+    @GetMapping("/ultima-passagem")
+    public ResponseEntity<TurnoResponse> ultimaPassagem(@RequestParam UUID pacienteId) {
+        return turnoService.ultimaPassagem(currentUserProvider.getCurrentUser(), pacienteId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
+    }
+
     @GetMapping("/{id}")
     public TurnoResponse buscar(@PathVariable UUID id) {
         return turnoService.buscar(currentUserProvider.getCurrentUser(), id);

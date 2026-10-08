@@ -54,4 +54,14 @@ public class Turno extends Auditable {
 
     @Column(name = "resumo_fechamento", columnDefinition = "text")
     private String resumoFechamento;
+
+    /** Passagem de plantão: o que foi feito, o que ficou pendente e recado para quem assume. */
+    @Column(name = "passagem_feito", columnDefinition = "text")
+    private String passagemFeito;
+
+    @Column(name = "passagem_pendencias", columnDefinition = "text")
+    private String passagemPendencias;
+
+    @Column(name = "passagem_recado", columnDefinition = "text")
+    private String passagemRecado;
 }

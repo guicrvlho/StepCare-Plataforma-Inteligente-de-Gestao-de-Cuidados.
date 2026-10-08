@@ -15,7 +15,10 @@ public record TurnoResponse(
         Instant fim,
         StatusTurno status,
         String resumoAbertura,
-        String resumoFechamento
+        String resumoFechamento,
+        String passagemFeito,
+        String passagemPendencias,
+        String passagemRecado
 ) {
 
     public static TurnoResponse from(Turno turno) {
@@ -28,6 +31,9 @@ public record TurnoResponse(
                 turno.getFim(),
                 turno.getStatus(),
                 turno.getResumoAbertura(),
-                turno.getResumoFechamento());
+                turno.getResumoFechamento(),
+                turno.getPassagemFeito(),
+                turno.getPassagemPendencias(),
+                turno.getPassagemRecado());
     }
 }

@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
-import { StatusTurno, Turno } from '../models/turno.model';
+import { PassagemPlantao, StatusTurno, Turno } from '../models/turno.model';
 
 @Injectable({ providedIn: 'root' })
 export class TurnoService {
@@ -20,7 +20,14 @@ export class TurnoService {
     return this.http.post<Turno>(`${API_BASE_URL}/turnos/abrir`, { pacienteId, resumoAbertura });
   }
 
-  fechar(turnoId: string, resumoFechamento?: string): Observable<Turno> {
-    return this.http.put<Turno>(`${API_BASE_URL}/turnos/${turnoId}/fechar`, { resumoFechamento });
+  fechar(turnoId: string, passagem: PassagemPlantao = {}): Observable<Turno> {
+    return this.http.put<Turno>(`${API_BASE_URL}/turnos/${turnoId}/fechar`, passagem);
+  }
+
+  /** Último turno encerrado do paciente (null se ainda não houver). */
+  ultimaPassagem(pacienteId: string): Observable<Turno | null> {
+    return this.http
+      .get<Turno>(`${API_BASE_URL}/turnos/ultima-passagem`, { params: { pacienteId }, observe: 'response' })
+      .pipe(map((resposta) => (resposta.status === 204 ? null : resposta.body)));
   }
 }

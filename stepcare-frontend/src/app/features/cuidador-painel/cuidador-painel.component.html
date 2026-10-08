@@ -45,6 +45,24 @@
     @if (carregandoTurno()) {
       <p>Carregando turno...</p>
     } @else if (!turnoAberto()) {
+      @if (ultimaPassagem(); as passagem) {
+        <div class="card passagem">
+          <h3>Passagem do plantão anterior</h3>
+          <p class="quem">{{ passagem.cuidadorNome }} · encerrado {{ passagem.fim | date: 'dd/MM HH:mm' }}</p>
+          @if (passagem.passagemFeito) {
+            <p><strong>Feito:</strong> {{ passagem.passagemFeito }}</p>
+          }
+          @if (passagem.passagemPendencias) {
+            <p class="pendencia"><strong>Pendências:</strong> {{ passagem.passagemPendencias }}</p>
+          }
+          @if (passagem.passagemRecado) {
+            <p><strong>Recado:</strong> {{ passagem.passagemRecado }}</p>
+          }
+          @if (!passagem.passagemFeito && !passagem.passagemPendencias && !passagem.passagemRecado) {
+            <p>Sem passagem registrada no último turno.</p>
+          }
+        </div>
+      }
       <form [formGroup]="formResumoAbertura" (ngSubmit)="abrirTurno()">
         <label>
           Resumo de abertura (opcional)
@@ -55,10 +73,19 @@
     } @else {
       <div class="card turno-aberto">
         <span class="badge ok">Turno aberto</span>
-        <form [formGroup]="formResumoFechamento" (ngSubmit)="fecharTurno()">
+        <form [formGroup]="formPassagem" (ngSubmit)="fecharTurno()">
+          <h3>Passagem de plantão</h3>
           <label>
-            Resumo de fechamento (opcional)
-            <textarea formControlName="resumo" rows="2"></textarea>
+            O que foi feito
+            <textarea formControlName="feito" rows="2" placeholder="Banho, refeições, remédios, curativo…"></textarea>
+          </label>
+          <label>
+            Pendências (opcional)
+            <textarea formControlName="pendencias" rows="2" placeholder="O que ficou para o próximo turno"></textarea>
+          </label>
+          <label>
+            Recado para quem assume (opcional)
+            <textarea formControlName="recado" rows="2"></textarea>
           </label>
           <button type="submit" class="secundario">Fechar turno</button>
         </form>

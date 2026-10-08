@@ -41,7 +41,14 @@ export class CuidadorPainelComponent implements OnInit {
   readonly mostrarFormOcorrencia = signal(false);
 
   readonly formResumoAbertura = this.fb.nonNullable.group({ resumo: [''] });
-  readonly formResumoFechamento = this.fb.nonNullable.group({ resumo: [''] });
+  /** Passagem de plantão preenchida ao fechar o turno. */
+  readonly formPassagem = this.fb.nonNullable.group({
+    feito: ['', Validators.required],
+    pendencias: [''],
+    recado: [''],
+  });
+  /** Passagem do turno anterior, mostrada antes de abrir o próximo. */
+  readonly ultimaPassagem = signal<Turno | null>(null);
 
   readonly formDose = this.fb.nonNullable.group({
     status: ['OK' as StatusDose, Validators.required],
@@ -91,10 +98,12 @@ export class CuidadorPainelComponent implements OnInit {
     Promise.all([
       firstValueFrom(this.turnoService.listarPorPaciente(pacienteId, 'ABERTO')),
       firstValueFrom(this.doseService.listarPendentesHoje(pacienteId)),
+      firstValueFrom(this.turnoService.ultimaPassagem(pacienteId)).catch(() => null),
     ])
-      .then(([turnos, pendentes]) => {
+      .then(([turnos, pendentes, passagem]) => {
         this.turnoAberto.set(turnos[0] ?? null);
         this.dosesPendentes.set(pendentes);
+        this.ultimaPassagem.set(passagem);
       })
       .catch(() => this.erro.set('Não foi possível carregar o turno/doses deste paciente.'))
       .finally(() => this.carregandoTurno.set(false));
@@ -122,13 +131,17 @@ export class CuidadorPainelComponent implements OnInit {
     if (!turno || !pacienteId) {
       return;
     }
+    if (this.formPassagem.invalid) {
+      this.formPassagem.markAllAsTouched();
+      this.erro.set('Conte o que foi feito no plantão antes de fechar o turno.');
+      return;
+    }
     this.erro.set(null);
     try {
-      const resumo = this.formResumoFechamento.getRawValue().resumo || undefined;
-      await firstValueFrom(this.turnoService.fechar(turno.id, resumo));
-      this.formResumoFechamento.reset();
-      this.turnoAberto.set(null);
-      this.dosesPendentes.set([]);
+      await firstValueFrom(this.turnoService.fechar(turno.id, this.formPassagem.getRawValue()));
+      this.formPassagem.reset();
+      this.mensagem.set('Turno fechado e passagem de plantão registrada.');
+      this.carregarTurnoEDoses(pacienteId);
     } catch {
       this.erro.set('Não foi possível fechar o turno.');
     }
